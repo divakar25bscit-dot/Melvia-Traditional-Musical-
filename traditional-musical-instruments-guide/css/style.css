@@ -380,18 +380,33 @@ img {
   margin-bottom: 2rem;
 }
 
+.search-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.search-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .search-wrapper {
   position: relative;
-  max-width: 420px;
+  max-width: 520px;
   width: 100%;
 }
 
 .search-input {
   width: 100%;
-  padding: 0.9rem 1rem 0.9rem 3rem;
-  font-size: 1rem;
+  padding: 1rem 1rem 1rem 3rem;
+  font-size: 1.1rem;
   font-family: var(--font-sans);
-  border: 1px solid var(--color-border);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);
   color: var(--color-text);
@@ -412,14 +427,16 @@ img {
   transform: translateY(-50%);
   background: none;
   border: none;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   cursor: pointer;
   color: var(--color-text-muted);
-  padding: 0.25rem;
+  padding: 0.35rem;
+  transition: color var(--transition), transform var(--transition);
 }
 
 .search-btn:hover {
   color: var(--color-primary);
+  transform: translateY(-50%) scale(1.1);
 }
 
 .hero-stats {

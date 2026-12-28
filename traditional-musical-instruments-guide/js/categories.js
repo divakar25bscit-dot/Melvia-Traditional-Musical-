@@ -7,6 +7,7 @@
   const els = {
     categoriesGrid: document.getElementById("categories-grid"),
     familyLegend: document.getElementById("family-legend"),
+    categorySearch: document.getElementById("category-search"),
   };
 
   // Category icons
@@ -26,6 +27,11 @@
     Keyboard: "Instruments played using a keyboard interface to trigger notes and chords.",
     Brass: "Lip-vibrated instruments typically made of brass or metal, producing bold, resonant tones.",
     Electronic: "Instruments that generate or process sound using electronic circuits and components.",
+  };
+
+  // State
+  const state = {
+    categorySearchQuery: "",
   };
 
   function escapeHtml(text) {
@@ -76,8 +82,21 @@
 
   function renderCategories() {
     if (!els.categoriesGrid) return;
-    const categories = getCategoryData();
+    const categories = getCategoryData().filter((cat) =>
+      cat.name.toLowerCase().includes(state.categorySearchQuery.toLowerCase())
+    );
     els.categoriesGrid.innerHTML = "";
+
+    if (categories.length === 0) {
+      els.categoriesGrid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--color-text-muted);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+          <h3 style="margin: 0 0 0.5rem; color: var(--color-text);">No categories found</h3>
+          <p style="margin: 0;">Try adjusting your search terms.</p>
+        </div>
+      `;
+      return;
+    }
 
     categories.forEach((cat) => {
       const card = document.createElement("a");
@@ -110,5 +129,12 @@
   document.addEventListener("DOMContentLoaded", () => {
     renderFamilyLegend();
     renderCategories();
+
+    if (els.categorySearch) {
+      els.categorySearch.addEventListener("input", () => {
+        state.categorySearchQuery = els.categorySearch.value.trim();
+        renderCategories();
+      });
+    }
   });
 })();
