@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Samples | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Listen to sample sounds of traditional musical instruments from around the world." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Audio page specific styles */
+    .audio-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Audio intro */
+    .audio-intro {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      border: 1px solid var(--color-border);
+    }
+
+    .audio-intro h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin: 0 0 0.75rem;
+      color: var(--color-text);
+    }
+
+    .audio-intro p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1rem;
+    }
+
+    .audio-intro .note {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      margin-top: 1rem;
+      font-style: italic;
+    }
+
+    /* Audio search */
+    .audio-search {
+      max-width: 420px;
+      margin: 0 auto 2.5rem;
+      position: relative;
+    }
+
+    .audio-search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+    }
+
+    .audio-search-input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 3rem;
+      font-size: 1rem;
+      font-family: var(--font-sans);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: var(--color-shadow);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .audio-search-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--color-shadow), 0 0 0 4px rgba(124, 58, 237, 0.1);
+    }
+
+    /* Audio grid */
+    .audio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .audio-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+    }
+
+    .audio-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .audio-visual {
+      position: relative;
+      height: 180px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .audio-icon {
+      font-size: 4.5rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.1));
+      transition: transform var(--transition);
+    }
+
+    .audio-card:hover .audio-icon {
+      transform: scale(1.1);
+    }
+
+    .audio-category {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .audio-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    .audio-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .audio-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .audio-player-container {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* Custom audio player styling */
+    audio {
+      width: 100%;
+      height: 45px;
+      border-radius: var(--radius-md);
+    }
+
+    /* Empty state */
+    .audio-empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .audio-empty .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .audio-empty h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      color: var(--color-text);
+    }
+
+    /* Global audio controls */
+    .global-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-global {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-global:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-bg);
+    }
+
+    .btn-global:active {
+      transform: scale(0.98);
+    }
+
+    /* Count badge */
+    .audio-count {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Playing state indicator */
+    .playing {
+      position: relative;
+    }
+
+    .playing::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      background: var(--color-primary);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    /* CTA */
+    .audio-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .audio-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .audio-grid {
+        grid-template-columns: 1fr;
+      }
+      .global-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#audio-content">Skip to audio samples</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link active">Audio Samples</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Audio Page -->
+  <main class="audio-page" id="audio-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Audio Samples</h1>
+        <p>Listen to the sounds of traditional musical instruments from around the world.</p>
+      </div>
+
+      <div class="audio-intro">
+        <h2>🎵 Hear the Music</h2>
+        <p>Click play on any instrument below to hear a sample of its sound.</p>
+        <p class="note">Audio samples are provided for educational purposes. Audio support may vary by browser.</p>
+      </div>
+
+      <!-- Global controls -->
+      <div class="global-controls">
+        <button class="btn-global" id="pause-all-btn" title="Stop all audio">⏹️ Stop All</button>
+        <button class="btn-global" id="favorites-only-btn" title="Show favorites only">⭐ Favorites</button>
+      </div>
+
+      <div class="audio-count" id="audio-count">0 instruments with audio</div>
+
+      <!-- Audio search -->
+      <div class="audio-search">
+        <span class="audio-search-icon">🔍</span>
+        <input type="search" id="audio-search" class="audio-search-input" placeholder="Search instruments…" aria-label="Search instruments" />
+      </div>
+
+      <div class="audio-grid" id="audio-grid">
+        <!-- Audio cards injected by JS -->
+      </div>
+
+      <div class="audio-empty" id="audio-empty" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No instruments found</h3>
+        <p>Try adjusting your search or filter.</p>
+        <button class="btn btn-primary" id="clear-audio-filters">Clear All</button>
+      </div>
+
+      <div class="audio-cta">
+        <p>Want to learn more about an instrument? Click its name to view full details.</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Browse All Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/audio.js"></script>
+</body>
+</html>
