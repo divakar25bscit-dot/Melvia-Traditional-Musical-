@@ -1,0 +1,114 @@
+// Traditional Musical Instruments Guide — Categories Page Logic
+
+(function () {
+  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const CATEGORIES = window.CATEGORIES || [];
+
+  const els = {
+    categoriesGrid: document.getElementById("categories-grid"),
+    familyLegend: document.getElementById("family-legend"),
+  };
+
+  // Category icons
+  const categoryIcons = {
+    Percussion: "🥁",
+    String: "🎸",
+    Wind: "🎷",
+    Keyboard: "🎹",
+    Brass: "🎺",
+    Electronic: "🎛️",
+  };
+
+  const categoryDescriptions = {
+    Percussion: "Instruments played by striking, shaking, or scraping — drums, rattles, and rhythm keepers from every culture.",
+    String: "Instruments with vibrating strings, played by plucking, bowing, or strumming — from lutes to harps.",
+    Wind: "Instruments played by blowing air through or across them — flutes, reed instruments, and horns.",
+    Keyboard: "Instruments played using a keyboard interface to trigger notes and chords.",
+    Brass: "Lip-vibrated instruments typically made of brass or metal, producing bold, resonant tones.",
+    Electronic: "Instruments that generate or process sound using electronic circuits and components.",
+  };
+
+  function escapeHtml(text) {
+    if (!text) return "";
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function getCategoryData() {
+    const map = {};
+    CATEGORIES.forEach((cat) => {
+      map[cat] = {
+        name: cat,
+        count: 0,
+        icon: categoryIcons[cat] || "🎵",
+      };
+    });
+
+    INSTRUMENTS.forEach((inst) => {
+      if (map[inst.category]) {
+        map[inst.category].count += 1;
+        map[inst.category].icon = categoryIcons[inst.category] || map[inst.category].icon;
+      } else {
+        map[inst.category] = {
+          name: inst.category,
+          count: 1,
+          icon: categoryIcons[inst.category] || "🎵",
+        };
+      }
+    });
+
+    return Object.values(map).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
+  }
+
+  function renderFamilyLegend() {
+    if (!els.familyLegend) return;
+    const families = [...new Set(INSTRUMENTS.map((i) => i.category))].sort();
+    els.familyLegend.innerHTML = "";
+    families.forEach((family) => {
+      const chip = document.createElement("span");
+      chip.className = "family-chip";
+      chip.textContent = `${categoryIcons[family] || "🎵"} ${family}`;
+      chip.title = `${family} instruments`;
+      els.familyLegend.appendChild(chip);
+    });
+  }
+
+  function renderCategories() {
+    if (!els.categoriesGrid) return;
+    const categories = getCategoryData();
+    els.categoriesGrid.innerHTML = "";
+
+    categories.forEach((cat) => {
+      const card = document.createElement("a");
+      card.className = "category-card";
+      card.href = `index.html#browse`;
+      card.setAttribute("aria-label", `View ${cat.name} instruments (${cat.count})`);
+      card.innerHTML = `
+        <div class="category-visual">
+          <span class="category-icon">${cat.icon}</span>
+          <span class="category-badge">${escapeHtml(cat.name)}</span>
+        </div>
+        <div class="category-body">
+          <h3 class="category-title">${escapeHtml(cat.name)}</h3>
+          <p class="category-description">${escapeHtml(categoryDescriptions[cat.name] || "Traditional instruments from around the world.")}</p>
+        </div>
+        <div class="category-meta">
+          <span class="category-count">${cat.count} instruments</span>
+          <span class="category-arrow">→</span>
+        </div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        localStorage.setItem("tmi_category_filter", cat.name);
+      });
+
+      els.categoriesGrid.appendChild(card);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderFamilyLegend();
+    renderCategories();
+  });
+})();
