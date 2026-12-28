@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Your personal dashboard — explore categories, recent activity, popular instruments, and saved collections." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Dashboard specific styles */
+    .dashboard-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .dashboard-welcome {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .dashboard-welcome h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+    }
+
+    .dashboard-welcome p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.05rem;
+    }
+
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: var(--color-shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 20px -4px rgba(0,0,0,0.08);
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    .stat-card .stat-value {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .stat-card .stat-icon {
+      font-size: 1.75rem;
+      margin-top: auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+    }
+
+    .section-header .section-subtitle {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .view-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      padding: 0.5rem 0;
+    }
+
+    .view-all:hover {
+      color: var(--color-primary-hover);
+      text-decoration: underline;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .category-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+      color: var(--color-text);
+    }
+
+    .category-card:hover .category-icon {
+      transform: scale(1.1);
+    }
+
+    .category-icon {
+      font-size: 2.5rem;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--transition);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+    }
+
+    .category-info h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .category-info p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+    }
+
+    .category-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      margin-top: auto;
+    }
+
+    /* Instruments Grid (horizontal or regular) */
+    .instruments-grid-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .dashboard-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .card-visual {
+      position: relative;
+      height: 160px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-icon {
+      font-size: 3.5rem;
+      opacity: 0.85;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0,0,0,0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .card-region {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-excerpt {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .card-category {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      background: var(--color-accent-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .card-fav {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+
+    .card-fav:hover {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+      background: #fffbeb;
+    }
+
+    .card-fav.active {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+      background: #fffbeb;
+    }
+
+    .card-fav.dashboard-small {
+      width: 28px;
+      height: 28px;
+      font-size: 1rem;
+    }
+
+    .empty-section {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .empty-section .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .empty-section h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+      color: var(--color-text);
+    }
+
+    /* Recently viewed list style */
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .recent-item:hover {
+      transform: translateX(4px);
+      box-shadow: var(--color-shadow);
+    }
+
+    .recent-icon {
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recent-info {
+      flex: 1;
+    }
+
+    .recent-info h3 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .recent-info p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .recent-time {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    /* CTA section */
+    .dashboard-cta {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      color: #fff;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .dashboard-cta h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin: 0 0 0.75rem;
+      color: #fff;
+    }
+
+    .dashboard-cta p {
+      margin: 0 0 1.75rem;
+      color: rgba(255,255,255,0.9);
+      font-size: 1.05rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .dashboard-welcome {
+        gap: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#dashboard-content">Skip to dashboard content</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html#home" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Browse Instruments</a></li>
+          <li><a href="index.html#regions" class="nav-link">Regions &amp; Cultures</a></li>
+          <li><a href="index.html#preservation" class="nav-link">Preservation</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="dashboard-page" id="dashboard-content">
+    <div class="container">
+      <div class="dashboard-welcome">
+        <h1>Welcome back, Music Explorer</h1>
+        <p>Here’s what’s new in your musical journey.</p>
+      </div>
+
+      <!-- Overview Stats -->
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <span class="stat-label">Instrument Categories</span>
+          <span class="stat-value" id="stat-categories-count">0</span>
+          <span class="stat-icon">🎼</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Instruments</span>
+          <span class="stat-value" id="stat-instruments-count">0</span>
+          <span class="stat-icon">🎻</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Saved Collections</span>
+          <span class="stat-value" id="stat-favorites-count">0</span>
+          <span class="stat-icon">⭐</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Recently Viewed</span>
+          <span class="stat-value" id="stat-recent-count">0</span>
+          <span class="stat-icon">🕒</span>
+        </div>
+      </div>
+
+      <!-- Instrument Categories -->
+      <section id="categories-section">
+        <div class="section-header">
+          <div>
+            <h2>Instrument Categories</h2>
+            <p class="section-subtitle">Explore instruments by family and type.</p>
+          </div>
+          <a href="index.html#browse" class="view-all">Browse All →</a>
+        </div>
+        <div class="categories-grid" id="categories-grid">
+          <!-- Categories injected by JS -->
+        </div>
+      </section>
+
+      <!-- Recently Viewed -->
+      <section id="recent-section">
+        <div class="section-header">
+          <div>
+            <h2>Recently Viewed</h2>
+            <p class="section-subtitle">Instruments you’ve explored recently.</p>
+          </div>
+          <a href="index.html#browse" class="view-all">Browse All →</a>
+        </div>
+        <div id="recent-container">
+          <!-- Recently viewed injected by JS -->
+        </div>
+      </section>
+
+      <!-- Popular Instruments -->
+      <section id="popular-section">
+        <div class="section-header">
+          <div>
+            <h2>Popular Instruments</h2>
+            <p class="section-subtitle">Trending traditional instruments worldwide.</p>
+          </div>
+          <a href="index.html#browse" class="view-all">Browse All →</a>
+        </div>
+        <div class="instruments-grid-dashboard" id="popular-grid">
+          <!-- Popular instruments injected by JS -->
+        </div>
+      </section>
+
+      <!-- Saved Collections -->
+      <section id="saved-section">
+        <div class="section-header">
+          <div>
+            <h2>Saved Collections</h2>
+            <p class="section-subtitle">Instruments you’ve bookmarked for later.</p>
+          </div>
+          <a href="#" id="view-favorites-dashboard" class="view-all">Manage Favorites →</a>
+        </div>
+        <div id="saved-container">
+          <!-- Saved collections injected by JS -->
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="dashboard-cta">
+        <h2>Keep Exploring</h2>
+        <p>Discover more traditional instruments and add them to your collections.</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Explore Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

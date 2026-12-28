@@ -161,6 +161,7 @@ function renderInstruments() {
     // Click card to open details
     card.addEventListener("click", (e) => {
       if (e.target.closest(".card-fav")) return;
+      recordRecentlyViewed(inst.id);
       openModal(inst.id);
     });
 
@@ -555,6 +556,18 @@ function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
+}
+
+function recordRecentlyViewed(id) {
+  if (!id) return;
+  try {
+    const arr = JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]");
+    const filtered = arr.filter((itemId) => itemId !== id);
+    filtered.unshift(id);
+    localStorage.setItem("tmi_recently_viewed", JSON.stringify(filtered.slice(0, 10)));
+  } catch (e) {
+    console.warn("Failed to record recently viewed:", e);
+  }
 }
 
 function showToast(message) {
