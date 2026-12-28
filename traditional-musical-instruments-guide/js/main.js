@@ -53,6 +53,16 @@ document.addEventListener("DOMContentLoaded", () => {
   renderFavorites();
   bindEvents();
   updateFavBadge();
+
+  // Open modal for instrument redirected from another page (e.g., Indian instruments)
+  const viewId = localStorage.getItem("tmi_view_instrument");
+  if (viewId) {
+    localStorage.removeItem("tmi_view_instrument");
+    // Small delay to ensure page has scrolled to #browse
+    setTimeout(() => {
+      openModal(viewId);
+    }, 100);
+  }
 });
 
 // ---------- Stats ----------

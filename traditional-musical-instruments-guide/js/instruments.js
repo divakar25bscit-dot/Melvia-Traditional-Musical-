@@ -399,6 +399,114 @@ const INSTRUMENTS = [
     imageEmoji: "🎹",
     colors: ["#10b981", "#0ea5e9"],
   },
+  {
+    id: "veena",
+    name: "Veena",
+    region: "South Asia",
+    countries: ["India"],
+    category: "String",
+    family: "Plucked Lute",
+    description:
+      "A large plucked string instrument with a hollow wooden body and a long, fretted neck. The veena has a warm, resonant tone and is one of the oldest instruments in Indian classical music.",
+    history:
+      "The veena has been played in India for over two thousand years and is closely associated with Saraswati, the Hindu goddess of knowledge, music, and the arts. It is central to Carnatic classical tradition.",
+    howPlayed: "Plucked with the fingers while the instrument rests on the lap or shoulder. The player slides the left hand along the frets to produce microtonal ornamentations (gamaka).",
+    culturalSignificance:
+      "Considered sacred and divine, the veena symbolizes wisdom and artistic excellence in Indian culture.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    imageEmoji: "🎸",
+    colors: ["#ef4444", "#f59e0b"],
+  },
+  {
+    id: "tabla",
+    name: "Tabla",
+    region: "South Asia",
+    countries: ["India", "Pakistan"],
+    category: "Percussion",
+    family: "Membranophone",
+    description:
+      "A pair of hand drums — the smaller dayan (treble) and larger bayan (bass) — made of wood and clay respectively, with goatskin heads and black tuning paste (syahi) at the center.",
+    history:
+      "The tabla emerged in North India during the 18th century and became the principal percussion instrument of Hindustani classical music, accompanying vocal and instrumental performances.",
+    howPlayed: "Played with the hands and fingers, using a complex language of syllables (bols) such as 'dha', 'dhin', 'ta', and 'tin' to create intricate rhythmic cycles (talas).",
+    culturalSignificance:
+      "The heartbeat of North Indian classical music, the tabla is essential to classical concerts, folk music, and Bollywood soundtracks.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    imageEmoji: "🥁",
+    colors: ["#f59e0b", "#ef4444"],
+  },
+  {
+    id: "mridangam",
+    name: "Mridangam",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Double-headed Drum",
+    description:
+      "A barrel-shaped double-headed drum made of jackwood with animal skin heads. The mridangam produces deep bass tones and sharp treble slaps, forming the rhythmic foundation of Carnatic music.",
+    history:
+      "Ancient in origin, the mridangam is depicted in temple sculptures and has been played in South India for over two thousand years. It is associated with Nandi, the companion of Lord Shiva.",
+    howPlayed: "Played while seated, with the drum resting across the lap. The player strikes the heads with hands and fingers to produce bass (thom), treble (tham), and sliding tones.",
+    culturalSignificance:
+      "The primary percussion instrument of Carnatic classical music, the mridangam accompanies vocal concerts, dance performances, and temple rituals.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    imageEmoji: "🥁",
+    colors: ["#ef4444", "#10b981"],
+  },
+  {
+    id: "bansuri",
+    name: "Bansuri (Flute)",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Wind",
+    family: "Transverse Flute",
+    description:
+      "A bamboo transverse flute with six or seven finger holes. The bansuri produces a soft, breathy, and deeply meditative sound associated with Krishna and pastoral landscapes.",
+    history:
+      "One of India's oldest instruments, the bansuri is mentioned in ancient Vedic texts and is traditionally linked to Lord Krishna, who is often depicted playing the flute.",
+    howPlayed: "Held horizontally and played by blowing across the embouchure hole while covering finger holes to change pitch. Breath control creates subtle bends and meend (glides).",
+    culturalSignificance:
+      "A symbol of divine love and devotion, the bansuri features in Hindustani classical music, bhajans, and folk traditions across North India.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    imageEmoji: "🎶",
+    colors: ["#10b981", "#f59e0b"],
+  },
+  {
+    id: "nadaswaram",
+    name: "Nadaswaram",
+    region: "South Asia",
+    countries: ["India", "Sri Lanka"],
+    category: "Wind",
+    family: "Double-reed",
+    description:
+      "A loud, powerful double-reed wind instrument made of wood with a flared bell. The nadaswaram is among the world's loudest acoustic instruments and is played outdoors at ceremonies.",
+    history:
+      "Traditional to Tamil Nadu and South India, the nadaswaram has been played at temple festivals and auspicious events for centuries, often paired with the thavil drum.",
+    howPlayed: "Blown through a wide double reed with circular breathing techniques. The player covers finger holes along the body to change notes while sustaining a continuous drone.",
+    culturalSignificance:
+      "Considered auspicious, the nadaswaram is played at Hindu temple festivals, weddings, and processions to announce celebration and bring blessings.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    imageEmoji: "🎷",
+    colors: ["#ef4444", "#7c3aed"],
+  },
+  {
+    id: "thavil",
+    name: "Thavil",
+    region: "South Asia",
+    countries: ["India", "Sri Lanka"],
+    category: "Percussion",
+    family: "Barrel Drum",
+    description:
+      "A barrel-shaped drum made of jackwood with animal skin heads, played with a stick on one side and the hand on the other. The thavil produces loud, driving rhythms that pair with the nadaswaram.",
+    history:
+      "Traditional to Tamil Nadu, the thavil has accompanied the nadaswaram at temple festivals, weddings, and processions for generations.",
+    howPlayed: "Worn across the shoulder and played with a thin stick (valanthalai) on the right head and the left hand on the bass head, creating sharp, energetic rhythms.",
+    culturalSignificance:
+      "An essential part of South Indian temple music and festive processions, the thavil's powerful beats energize community celebrations.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
+    imageEmoji: "🥁",
+    colors: ["#1f2937", "#ef4444"],
+  },
 ];
 
 // Derived lookup sets used for filters
