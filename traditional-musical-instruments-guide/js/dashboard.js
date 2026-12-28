@@ -291,8 +291,7 @@
       if (e.target.closest(".card-fav")) return;
       e.preventDefault();
       recordRecentlyViewed(inst.id);
-      localStorage.setItem("tmi_view_instrument", inst.id);
-      window.location.href = "index.html#browse";
+      window.location.href = `instrument-detail.html?id=${inst.id}`;
     });
 
     const favBtn = card.querySelector(".card-fav");

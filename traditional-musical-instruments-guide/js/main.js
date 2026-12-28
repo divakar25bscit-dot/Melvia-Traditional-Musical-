@@ -168,11 +168,11 @@ function renderInstruments() {
       </div>
     `;
 
-    // Click card to open details
+    // Click card to open details page
     card.addEventListener("click", (e) => {
       if (e.target.closest(".card-fav")) return;
       recordRecentlyViewed(inst.id);
-      openModal(inst.id);
+      window.location.href = `instrument-detail.html?id=${inst.id}`;
     });
 
     // Favorite toggle
@@ -440,7 +440,9 @@ function renderFavorites() {
       e.stopPropagation();
       toggleFavorite(inst.id);
     });
-    item.addEventListener("click", () => openModal(inst.id));
+    item.addEventListener("click", () => {
+      window.location.href = `instrument-detail.html?id=${inst.id}`;
+    });
     els.favList.appendChild(item);
   });
 }

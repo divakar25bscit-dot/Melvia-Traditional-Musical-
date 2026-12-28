@@ -93,9 +93,8 @@
       card.addEventListener("click", (e) => {
         if (e.target.closest(".card-fav")) return;
         e.preventDefault();
-        // Store selected instrument id and open modal on index page
-        localStorage.setItem("tmi_view_instrument", inst.id);
-        window.location.href = "index.html#browse";
+        recordRecentlyViewed(inst.id);
+        window.location.href = `instrument-detail.html?id=${inst.id}`;
       });
 
       const favBtn = card.querySelector(".card-fav");

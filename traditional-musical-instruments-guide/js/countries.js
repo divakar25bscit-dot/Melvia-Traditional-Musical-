@@ -213,8 +213,9 @@
           e.preventDefault();
           e.stopPropagation();
           const instId = link.getAttribute("data-id");
-          localStorage.setItem("tmi_view_instrument", instId);
-          window.location.href = "index.html#browse";
+          const inst = INSTRUMENTS.find((i) => i.id === instId);
+          if (inst) recordRecentlyViewed(inst.id);
+          window.location.href = `instrument-detail.html?id=${instId}`;
         });
       });
 

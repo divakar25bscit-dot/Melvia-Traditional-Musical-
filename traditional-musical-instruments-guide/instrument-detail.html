@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Instrument | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Learn about a traditional musical instrument — its origin, history, materials, playing method, and cultural significance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .detail-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .page-header .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+    }
+
+    .page-header .nav-back:hover {
+      color: var(--color-primary-hover);
+      text-decoration: underline;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+      color: var(--color-text);
+    }
+
+    .page-header .instrument-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .instrument-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+      align-items: start;
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 400px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-icon {
+      font-size: 8rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.1));
+    }
+
+    .hero-category-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0,0,0,0.6);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-actions {
+      position: absolute;
+      bottom: 1rem;
+      right: 1rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .hero-info h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+      color: var(--color-text);
+    }
+
+    .hero-info .instrument-region {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0 0 1rem;
+    }
+
+    .hero-description {
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      line-height: 1.7;
+      margin: 0 0 1.5rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .detail-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .detail-section p {
+      font-size: 1.05rem;
+      color: var(--color-text-muted);
+      line-height: 1.8;
+      margin: 0 0 1.5rem;
+      white-space: pre-wrap;
+    }
+
+    .detail-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .detail-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .audio-section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .audio-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .audio-player {
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    /* Related instruments */
+    .related-section {
+      margin-bottom: 3rem;
+    }
+
+    .related-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+      color: var(--color-text);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .related-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .related-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .related-icon {
+      font-size: 2.5rem;
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .related-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .related-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Not found */
+    .not-found {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .not-found .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .not-found h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      color: var(--color-text);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .instrument-hero {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .hero-visual {
+        height: 280px;
+      }
+
+      .hero-icon {
+        font-size: 6rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .detail-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .detail-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#instrument-detail-content">Skip to instrument details</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Instrument Detail Page -->
+  <main class="detail-page" id="instrument-detail-content">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <a href="index.html#browse" class="nav-back">← Back to all instruments</a>
+        <h1 id="detail-name">Instrument Name</h1>
+        <div class="instrument-meta">
+          <span id="detail-region">Region</span>
+          <span id="detail-category">Category • Family</span>
+        </div>
+      </div>
+
+      <!-- Hero Section -->
+      <section class="instrument-hero">
+        <div class="hero-visual">
+          <span class="hero-icon" id="detail-icon">🎵</span>
+          <span class="hero-category-badge" id="detail-badge">Category</span>
+          <div class="hero-actions">
+            <button class="icon-btn" id="detail-fav-btn" aria-label="Toggle favorite" title="Toggle favorite">☆</button>
+          </div>
+        </div>
+        <div class="hero-info">
+          <h2 id="detail-name-hero">Instrument Name</h2>
+          <p class="instrument-region" id="detail-region-hero">Region</p>
+          <p class="hero-description" id="detail-description">
+            Description goes here.
+          </p>
+        </div>
+      </section>
+
+      <!-- Audio Section -->
+      <section class="audio-section" id="audio-section" style="display:none;">
+        <h3>🔊 Listen to a Sample</h3>
+        <audio class="audio-player" controls id="detail-audio"></audio>
+        <p style="font-size:0.85rem; color:var(--color-text-muted); margin-top:0.5rem;">
+          Audio sample provided for educational purposes.
+        </p>
+      </section>
+
+      <!-- Detail Grid -->
+      <section class="detail-grid">
+        <div class="detail-section">
+          <h3>Origin</h3>
+          <p id="detail-origin">Origin information.</p>
+        </div>
+        <div class="detail-section">
+          <h3>History</h3>
+          <p id="detail-history">History information.</p>
+        </div>
+        <div class="detail-section">
+          <h3>Materials Used</h3>
+          <p id="detail-materials">Materials information.</p>
+        </div>
+        <div class="detail-section">
+          <h3>Playing Method</h3>
+          <p id="detail-how-played">Playing method information.</p>
+        </div>
+        <div class="detail-section">
+          <h3>Cultural Significance</h3>
+          <p id="detail-cultural">Cultural significance information.</p>
+        </div>
+      </section>
+
+      <div class="detail-actions">
+        <a href="index.html#browse" class="btn btn-outline">Browse All Instruments</a>
+        <a href="countries.html" class="btn btn-outline">Explore by Country</a>
+      </div>
+
+      <!-- Related Instruments -->
+      <section class="related-section">
+        <h3>Related Instruments</h3>
+        <div class="related-grid" id="related-grid">
+          <!-- Related instruments injected by JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/instrument-detail.js"></script>
+</body>
+</html>
