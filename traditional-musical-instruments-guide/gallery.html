@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instrument Gallery | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Browse a beautiful gallery of traditional musical instruments from around the world." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Gallery page specific styles */
+    .gallery-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Gallery controls */
+    .gallery-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      align-items: center;
+    }
+
+    .gallery-search-wrapper {
+      position: relative;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .gallery-search {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 3rem;
+      font-size: 1rem;
+      font-family: var(--font-sans);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: var(--color-shadow);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .gallery-search:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--color-shadow), 0 0 0 4px rgba(124, 58, 237, 0.1);
+    }
+
+    .gallery-search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .filter-chip {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      background: var(--color-bg);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .filter-chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .filter-chip.active {
+      background: var(--color-primary);
+      color: #fff;
+      border-color: var(--color-primary);
+    }
+
+    /* Gallery grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .gallery-item {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      border-color: var(--color-primary);
+    }
+
+    .gallery-image {
+      position: relative;
+      height: 220px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .gallery-icon {
+      font-size: 5rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
+      transition: transform var(--transition);
+    }
+
+    .gallery-item:hover .gallery-icon {
+      transform: scale(1.15);
+    }
+
+    .gallery-category {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .gallery-name {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .gallery-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .gallery-description {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .gallery-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .gallery-category-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      background: var(--color-accent-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .gallery-fav {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+
+    .gallery-fav:hover {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+      background: #fffbeb;
+    }
+
+    .gallery-fav.active {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+      background: #fffbeb;
+    }
+
+    /* Empty state */
+    .gallery-empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .gallery-empty .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .gallery-empty h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      color: var(--color-text);
+    }
+
+    /* Count badge */
+    .gallery-count {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* CTA */
+    .gallery-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .gallery-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .gallery-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .gallery-search-wrapper {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#gallery-content">Skip to gallery</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link active">Gallery</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Gallery Page -->
+  <main class="gallery-page" id="gallery-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Instrument Gallery</h1>
+        <p>A beautiful collection of traditional musical instruments from cultures around the world.</p>
+      </div>
+
+      <div class="gallery-count" id="gallery-count">0 instruments</div>
+
+      <div class="gallery-controls">
+        <div class="gallery-search-wrapper">
+          <span class="gallery-search-icon">🔍</span>
+          <input type="search" id="gallery-search" class="gallery-search" placeholder="Search instruments…" aria-label="Search instruments" />
+        </div>
+        <div class="filter-chips" id="filter-chips">
+          <!-- Filter chips injected by JS -->
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid">
+        <!-- Gallery items injected by JS -->
+      </div>
+
+      <div class="gallery-empty" id="gallery-empty" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No instruments found</h3>
+        <p>Try adjusting your search or filter.</p>
+        <button class="btn btn-primary" id="clear-gallery-filters">Clear All</button>
+      </div>
+
+      <div class="gallery-cta">
+        <p>Want to learn more about an instrument? Click on any item to view its full details.</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Browse All Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/gallery.js"></script>
+</body>
+</html>
