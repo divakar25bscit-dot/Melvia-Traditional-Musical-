@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traditional Musical Instruments Guide</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="header">
+    <nav class="container">
+      <div class="logo">
+        <div class="logo-icon">🎵</div>
+        <div class="logo-text">
+          <span>Traditional</span><span>Instruments</span>
+        </div>
+      </div>
+
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-links">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#instruments" class="nav-link">Instruments</a></li>
+        <li><a href="#categories" class="nav-link">Categories</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+      <span class="hero-tag">Traditional Musical Instruments Guide</span>
+      <h1>Discover the Sounds of<br>World Cultures</h1>
+      <p class="hero-description">
+        Explore traditional musical instruments from around the globe. Learn about their history,
+        cultural significance, construction, and the people who play them.
+      </p>
+      <div class="hero-actions">
+        <a href="#instruments" class="btn btn-primary">Explore Instruments</a>
+        <a href="#categories" class="btn btn-outline">Browse Categories</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" data-target="150">0</div>
+          <div class="stat-label">Instruments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" data-target="45">0</div>
+          <div class="stat-label">Countries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" data-target="12">0</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" data-target="8000">0</div>
+          <div class="stat-label">Years of History</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured" id="instruments">
+    <div class="container">
+      <header class="section-header">
+        <h2>Featured Instruments</h2>
+        <p class="section-description">Handpicked traditional instruments from different regions</p>
+      </header>
+
+      <div class="instruments-grid" id="instrumentsGrid">
+        <!-- Instruments injected by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <section class="categories" id="categories">
+    <div class="container">
+      <header class="section-header">
+        <h2>Instrument Categories</h2>
+        <p class="section-description">Browse instruments by their classification</p>
+      </header>
+
+      <div class="categories-grid">
+        <article class="category-card" data-category="String">
+          <div class="category-icon">🎸</div>
+          <h3>String Instruments</h3>
+          <p>Instruments that produce sound from vibrating strings</p>
+        </article>
+        <article class="category-card" data-category="Percussion">
+          <div class="category-icon">🥁</div>
+          <h3>Percussion Instruments</h3>
+          <p>Instruments played by being struck or shaken</p>
+        </article>
+        <article class="category-card" data-category="Wind">
+          <div class="category-icon">🎺</div>
+          <h3>Wind Instruments</h3>
+          <p>Instruments played by blowing air through them</p>
+        </article>
+        <article class="category-card" data-category="Keyboard">
+          <div class="category-icon">🎹</div>
+          <h3>Keyboard Instruments</h3>
+          <p>Instruments played using a keyboard</p>
+        </article>
+        <article class="category-card" data-category="Electronic">
+          <div class="category-icon">⚡</div>
+          <h3>Electronic Instruments</h3>
+          <p>Instruments that generate sound electronically</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="container about-grid">
+      <div class="about-content">
+        <h2>About This Guide</h2>
+        <p>
+          Music is a universal language, and traditional instruments are its oldest dialects. Each
+          instrument in this guide carries the stories, rituals, and soul of the culture that created it.
+        </p>
+        <p>
+          Whether you're a student, musician, or curious explorer, our goal is to celebrate the rich
+          diversity of traditional music worldwide—from the sitar of India to the djembe of West Africa,
+          the didgeridoo of Australia to the balalaika of Russia.
+        </p>
+        <a href="#instruments" class="btn btn-primary">Start Exploring</a>
+      </div>
+      <div class="about-visual">
+        <div class="about-image"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-logo">
+          <div class="logo-icon">🎵</div>
+          <div class="footer-brand">Traditional Instruments Guide</div>
+        </div>
+        <p class="footer-tagline">
+          Preserving musical heritage, one instrument at a time.
+        </p>
+        <div class="footer-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact</a>
+          <a href="#">Sitemap</a>
+        </div>
+      </div>
+      <p class="footer-copyright">
+        &copy; <span id="year">2026</span> Traditional Musical Instruments Guide. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <div class="back-to-top" id="backToTop" aria-label="Back to top">
+    ↑
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

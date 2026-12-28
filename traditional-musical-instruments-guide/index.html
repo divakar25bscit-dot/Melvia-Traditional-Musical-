@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Discover, understand, and preserve traditional musical instruments from cultures around the world." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Skip to content for accessibility -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link">Home</a></li>
+          <li><a href="#browse" class="nav-link">Browse Instruments</a></li>
+          <li><a href="#regions" class="nav-link">Regions &amp; Cultures</a></li>
+          <li><a href="#preservation" class="nav-link">Preservation</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <span class="hero-badge">Discover • Understand • Preserve</span>
+        <h1 class="hero-title">Traditional Musical Instruments<br><span class="hero-title-accent">from Around the World</span></h1>
+        <p class="hero-description">
+          Explore the rich sounds, stories, and cultural heritage of traditional musical instruments.
+          Learn their origins, how they're played, and why preserving them matters for future generations.
+        </p>
+        <div class="hero-search">
+          <div class="search-wrapper">
+            <label for="search-input" class="visually-hidden">Search instruments</label>
+            <input type="search" id="search-input" class="search-input" placeholder="Search instruments, cultures, or regions…" aria-label="Search instruments" />
+            <button class="search-btn" aria-label="Search"><span class="visually-hidden">Search</span>🔍</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-number" id="stat-instruments">0</span>
+            <span class="stat-label">Instruments</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="stat-regions">0</span>
+            <span class="stat-label">Cultures</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="stat-categories">0</span>
+            <span class="stat-label">Instrument Types</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-globe"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browse / Filters -->
+  <section class="browse" id="browse" aria-labelledby="browse-heading">
+    <div class="container">
+      <header class="section-header">
+        <h2 id="browse-heading" class="section-title">Browse Instruments</h2>
+        <p class="section-subtitle">Filter by region, category, or search to find instruments that interest you.</p>
+      </header>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label class="filter-label" for="region-filter">Region</label>
+          <select id="region-filter" class="filter-select">
+            <option value="all">All Regions</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="category-filter">Instrument Type</label>
+          <select id="category-filter" class="filter-select">
+            <option value="all">All Types</option>
+          </select>
+        </div>
+        <div class="filter-group filter-group-actions">
+          <button class="btn btn-outline" id="reset-filters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="instruments-grid" id="instruments-grid" role="list" aria-label="Instrument listings">
+        <!-- Instruments injected by JS -->
+      </div>
+
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No instruments found</h3>
+        <p>Try adjusting your filters or search terms.</p>
+        <button class="btn btn-primary" id="clear-search-btn">Clear Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Regions & Cultures -->
+  <section class="regions" id="regions" aria-labelledby="regions-heading">
+    <div class="container">
+      <header class="section-header">
+        <h2 id="regions-heading" class="section-title">Regions &amp; Cultures</h2>
+        <p class="section-subtitle">Traditional instruments tell the story of the people who made them.</p>
+      </header>
+
+      <div class="regions-grid" id="regions-grid">
+        <!-- Region cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Preservation -->
+  <section class="preservation" id="preservation" aria-labelledby="preservation-heading">
+    <div class="container preservation-inner">
+      <div class="preservation-content">
+        <h2 id="preservation-heading" class="section-title section-title--center">Why Preservation Matters</h2>
+        <p class="section-subtitle section-subtitle--center">
+          Many traditional instruments are at risk of being forgotten. Documenting and sharing them helps keep cultural heritage alive.
+        </p>
+        <ul class="preservation-list">
+          <li><strong>🎶 Cultural Identity:</strong> Instruments carry the songs, rituals, and languages of their communities.</li>
+          <li><strong>📖 Knowledge Transfer:</strong> Learning how instruments are made and played passes wisdom between generations.</li>
+          <li><strong>🌍 Global Understanding:</strong> Exploring music from other cultures builds empathy and connection.</li>
+          <li><strong>🛠️ Craftsmanship:</strong> Traditional instrument-making is an art worth protecting and celebrating.</li>
+        </ul>
+      </div>
+      <div class="preservation-visual">
+        <div class="preservation-card">
+          <span class="preservation-icon">🏛️</span>
+          <h3>Document</h3>
+          <p>Record histories, tunings, and playing techniques.</p>
+        </div>
+        <div class="preservation-card">
+          <span class="preservation-icon">🤝</span>
+          <h3>Share</h3>
+          <p>Teach others and support instrument makers worldwide.</p>
+        </div>
+        <div class="preservation-card">
+          <span class="preservation-icon">🎓</span>
+          <h3>Learn</h3>
+          <p>Discover new sounds and expand musical horizons.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="about" id="about" aria-labelledby="about-heading">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-content">
+          <h2 id="about-heading" class="section-title">About This Guide</h2>
+          <p>
+            The Traditional Musical Instruments Guide is a living resource for anyone curious about the world's musical heritage.
+            Whether you're a musician, educator, student, or simply someone who loves music, we hope this guide inspires you to listen deeply
+            and appreciate the incredible diversity of human expression through sound.
+          </p>
+          <p>
+            <em>Note: Audio samples and historical details are provided for educational purposes. Where possible, we encourage supporting
+            the living artists and craftspeople who keep these traditions alive today.</em>
+          </p>
+        </div>
+        <div class="about-stats">
+          <div class="about-stat">
+            <span class="about-stat-number">🌍</span>
+            <span class="about-stat-label">6 Major Regions</span>
+          </div>
+          <div class="about-stat">
+            <span class="about-stat-number">🎻</span>
+            <span class="about-stat-label">4 Instrument Families</span>
+          </div>
+          <div class="about-stat">
+            <span class="about-stat-number">📚</span>
+            <span class="about-stat-label">Open Educational Resource</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <span class="logo-icon">🎵</span>
+          <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+        </a>
+        <p class="footer-tagline">Preserving global musical heritage, one instrument at a time.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-link-group">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#browse">All Instruments</a></li>
+            <li><a href="#regions">Regions &amp; Cultures</a></li>
+            <li><a href="#preservation">Preservation</a></li>
+          </ul>
+        </div>
+        <div class="footer-link-group">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Contribute</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Traditional Musical Instruments Guide. Built for education and cultural appreciation.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Instrument Detail Modal -->
+  <div class="modal" id="instrument-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-container" id="modal-container" role="document">
+      <button class="modal-close" id="modal-close" aria-label="Close instrument details">✕</button>
+      <div class="modal-content" id="modal-content">
+        <!-- Content injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Panel -->
+  <div class="panel panel--favorites" id="favorites-panel" role="region" aria-label="Favorites" style="display:none;">
+    <div class="panel-backdrop" id="panel-backdrop"></div>
+    <div class="panel-container" id="panel-container">
+      <button class="panel-close" id="panel-close" aria-label="Close favorites">✕</button>
+      <div class="panel-header">
+        <h2>Your Favorites</h2>
+        <p>Instruments you've bookmarked for later.</p>
+      </div>
+      <div class="panel-content" id="favorites-list">
+        <!-- Favorites injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
