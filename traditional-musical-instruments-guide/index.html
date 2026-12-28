@@ -47,40 +47,37 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero" id="home">
+  <!-- Home / Hero Section -->
+  <section class="hero" id="home" aria-labelledby="home-heading">
     <div class="container hero-inner">
       <div class="hero-content">
-        <span class="hero-badge">Discover • Understand • Preserve</span>
-        <h1 class="hero-title">Traditional Musical Instruments<br><span class="hero-title-accent">from Around the World</span></h1>
-        <p class="hero-description">
-          Explore the rich sounds, stories, and cultural heritage of traditional musical instruments.
-          Learn their origins, how they're played, and why preserving them matters for future generations.
-        </p>
-        <div class="hero-search">
-          <div class="search-wrapper">
-            <label for="search-input" class="visually-hidden">Search instruments</label>
-            <input type="search" id="search-input" class="search-input" placeholder="Search instruments, cultures, or regions…" aria-label="Search instruments" />
-            <button class="search-btn" aria-label="Search"><span class="visually-hidden">Search</span>🔍</button>
+        <span class="hero-badge">Welcome to the Guide</span>
+        <h2 id="home-heading" class="hero-title visually-hidden">Traditional Musical Instruments Guide</h2>
+        <div class="hero-brand">
+          <span class="logo-icon">🎵</span>
+          <div class="brand-text">
+            <h1 class="brand-name">Traditional Musical<span class="brand-accent"> Instruments</span> Guide</h1>
+            <p class="brand-tagline">Discover, understand, and preserve the world's musical heritage.</p>
           </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat">
-            <span class="stat-number" id="stat-instruments">0</span>
-            <span class="stat-label">Instruments</span>
-          </div>
-          <div class="stat">
-            <span class="stat-number" id="stat-regions">0</span>
-            <span class="stat-label">Cultures</span>
-          </div>
-          <div class="stat">
-            <span class="stat-number" id="stat-categories">0</span>
-            <span class="stat-label">Instrument Types</span>
-          </div>
+        <p class="hero-description">
+          From the djembe of West Africa to the sitar of South Asia, explore traditional instruments,
+          their stories, and the cultures that keep them alive. Start your journey today.
+        </p>
+        <div class="hero-actions">
+          <a href="#browse" class="btn btn-primary btn-lg">Explore Now</a>
+          <a href="#regions" class="btn btn-outline btn-lg">Browse by Region</a>
         </div>
       </div>
       <div class="hero-visual">
-        <div class="hero-globe"></div>
+        <div class="hero-image-wrapper">
+          <img src="assets/hero-instruments.jpg" alt="Traditional musical instruments including djembe, sitar, and kora" class="hero-image" />
+          <div class="hero-image-overlay"></div>
+          <div class="hero-image-caption">
+            <span class="caption-icon">🌍</span>
+            <span class="caption-text">Instruments from 6+ global regions</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
