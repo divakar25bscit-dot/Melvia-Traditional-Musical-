@@ -99,20 +99,32 @@
     <div class="container">
       <header class="section-header">
         <h2 id="browse-heading" class="section-title">Browse Instruments</h2>
-        <p class="section-subtitle">Filter by region, category, or search to find instruments that interest you.</p>
+        <p class="section-subtitle">Filter by country, category, family, region, or search to find instruments that interest you.</p>
       </header>
 
       <div class="filter-bar">
         <div class="filter-group">
-          <label class="filter-label" for="region-filter">Region</label>
-          <select id="region-filter" class="filter-select">
-            <option value="all">All Regions</option>
+          <label class="filter-label" for="country-filter">Country</label>
+          <select id="country-filter" class="filter-select">
+            <option value="all">All Countries</option>
           </select>
         </div>
         <div class="filter-group">
           <label class="filter-label" for="category-filter">Instrument Type</label>
           <select id="category-filter" class="filter-select">
             <option value="all">All Types</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="family-filter">Instrument Family</label>
+          <select id="family-filter" class="filter-select">
+            <option value="all">All Families</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="region-filter">Region</label>
+          <select id="region-filter" class="filter-select">
+            <option value="all">All Regions</option>
           </select>
         </div>
         <div class="filter-group filter-group-actions">

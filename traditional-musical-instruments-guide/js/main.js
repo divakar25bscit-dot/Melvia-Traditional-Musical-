@@ -2,12 +2,18 @@
 // Globals provided by instruments.js
 const { INSTRUMENTS, REGIONS, CATEGORIES } = window;
 
+// Derived filter sets
+const COUNTRIES = [...new Set(INSTRUMENTS.flatMap((i) => i.countries))].sort();
+const FAMILIES = [...new Set(INSTRUMENTS.map((i) => i.family))].sort();
+
 // ---------- State ----------
 const state = {
   instruments: INSTRUMENTS,
   searchQuery: "",
   regionFilter: "all",
   categoryFilter: "all",
+  countryFilter: "all",
+  familyFilter: "all",
   favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
 };
 
@@ -21,6 +27,8 @@ const els = {
   searchBtn: document.querySelector(".search-btn"),
   regionFilter: document.getElementById("region-filter"),
   categoryFilter: document.getElementById("category-filter"),
+  countryFilter: document.getElementById("country-filter"),
+  familyFilter: document.getElementById("family-filter"),
   resetFilters: document.getElementById("reset-filters"),
   instrumentsGrid: document.getElementById("instruments-grid"),
   emptyState: document.getElementById("empty-state"),
@@ -110,6 +118,22 @@ function initFilters() {
     opt.textContent = category;
     els.categoryFilter.appendChild(opt);
   });
+
+  // Country options
+  COUNTRIES.forEach((country) => {
+    const opt = document.createElement("option");
+    opt.value = country;
+    opt.textContent = country;
+    els.countryFilter.appendChild(opt);
+  });
+
+  // Family options
+  FAMILIES.forEach((family) => {
+    const opt = document.createElement("option");
+    opt.value = family;
+    opt.textContent = family;
+    els.familyFilter.appendChild(opt);
+  });
 }
 
 function getFilteredInstruments() {
@@ -124,8 +148,12 @@ function getFilteredInstruments() {
     const matchesRegion = state.regionFilter === "all" || inst.region === state.regionFilter;
     const matchesCategory =
       state.categoryFilter === "all" || inst.category === state.categoryFilter;
+    const matchesCountry =
+      state.countryFilter === "all" || inst.countries.includes(state.countryFilter);
+    const matchesFamily =
+      state.familyFilter === "all" || inst.family === state.familyFilter;
 
-    return matchesSearch && matchesRegion && matchesCategory;
+    return matchesSearch && matchesRegion && matchesCategory && matchesCountry && matchesFamily;
   });
 }
 
@@ -498,11 +526,25 @@ els.categoryFilter.addEventListener("change", (e) => {
   renderInstruments();
 });
 
+els.countryFilter.addEventListener("change", (e) => {
+  state.countryFilter = e.target.value;
+  renderInstruments();
+});
+
+els.familyFilter.addEventListener("change", (e) => {
+  state.familyFilter = e.target.value;
+  renderInstruments();
+});
+
 els.resetFilters.addEventListener("click", () => {
   els.regionFilter.value = "all";
   els.categoryFilter.value = "all";
+  els.countryFilter.value = "all";
+  els.familyFilter.value = "all";
   state.regionFilter = "all";
   state.categoryFilter = "all";
+  state.countryFilter = "all";
+  state.familyFilter = "all";
   els.searchInput.value = "";
   state.searchQuery = "";
   renderInstruments();
