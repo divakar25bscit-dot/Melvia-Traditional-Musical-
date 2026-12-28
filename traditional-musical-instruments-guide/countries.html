@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instruments by Country | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Explore traditional musical instruments from countries around the world and their cultural importance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .countries-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .countries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .country-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+    }
+
+    .country-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .country-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.25rem 1.25rem 1rem;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    }
+
+    .country-flag {
+      font-size: 2rem;
+    }
+
+    .country-info h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .country-count {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    .country-body {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    .country-significance {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      flex: 1;
+    }
+
+    .country-instruments {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .country-instruments h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    .instrument-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .instrument-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--color-text);
+    }
+
+    .instrument-list li .inst-name {
+      font-weight: 600;
+      color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .instrument-list li .inst-name:hover {
+      color: var(--color-primary-hover);
+      text-decoration: underline;
+    }
+
+    .instrument-list li .inst-category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      background: var(--color-bg);
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .cta-section {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .countries-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .countries-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#countries-content">Skip to countries</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Countries Page -->
+  <main class="countries-page" id="countries-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Instruments by Country</h1>
+        <p>Discover traditional instruments from around the world — their country of origin and cultural importance.</p>
+      </div>
+
+      <div class="countries-grid" id="countries-grid">
+        <!-- Country cards injected by JS -->
+      </div>
+
+      <div class="cta-section">
+        <p>Click any instrument name to view its full details, history, and audio sample.</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Explore All Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/countries.js"></script>
+</body>
+</html>
