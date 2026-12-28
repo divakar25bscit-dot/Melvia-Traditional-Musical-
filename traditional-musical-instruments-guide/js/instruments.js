@@ -332,7 +332,7 @@ const INSTRUMENTS = [
     name: "Hurdy-Gurdy",
     region: "Western Europe",
     countries: ["France", "Hungary", "Spain"],
-    category: "String",
+    category: "Keyboard",
     family: "Bowed / Keyboard",
     description:
       "A string instrument played by turning a crank that rotates a rosined wheel against the strings, producing a continuous drone and melody keys.",
@@ -362,6 +362,42 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
     imageEmoji: "🎻",
     colors: ["#10b981", "#1f2937"],
+  },
+  {
+    id: "accordion",
+    name: "Accordion",
+    region: "Western Europe",
+    countries: ["Germany", "France", "Italy", "Russia"],
+    category: "Keyboard",
+    family: "Free-reed Keyboard",
+    description:
+      "A box-shaped free-reed instrument with piano or button keys on the right-hand side and bass buttons on the left. The bellows expand and contract to push air through the reeds, producing a rich, portable sound.",
+    history:
+      "Invented in early 19th-century Berlin, the accordion quickly spread across Europe and the world, becoming central to folk, polka, tango, and traditional music in countless cultures.",
+    howPlayed: "The player presses keys or buttons while expanding and compressing the bellows, controlling both notes and dynamics through bellows pressure.",
+    culturalSignificance:
+      "A global folk staple, the accordion features in French musette, Italian folk, Russian bayan, Cajun, and many other traditional music styles.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    imageEmoji: "🎹",
+    colors: ["#ef4444", "#f59e0b"],
+  },
+  {
+    id: "harmonium",
+    name: "Harmonium",
+    region: "South Asia",
+    countries: ["India", "Pakistan", "Bangladesh"],
+    category: "Keyboard",
+    family: "Free-reed Keyboard",
+    description:
+      "A reed organ with a keyboard and hand-pumped bellows. The harmonium produces a sustained, reedy tone and is a staple of South Asian devotional and classical music.",
+    history:
+      "Introduced to India in the 19th century by European missionaries, the harmonium was quickly adapted into Indian classical, qawwali, and bhajan traditions, becoming an essential accompanying instrument.",
+    howPlayed: "The player pumps the bellows with one hand while playing the keyboard with the other, using drone stops to sustain a background note.",
+    culturalSignificance:
+      "Central to Indian classical vocal accompaniment, Sufi qawwali, and Hindu devotional singing, the harmonium is deeply embedded in South Asian musical life.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    imageEmoji: "🎹",
+    colors: ["#10b981", "#0ea5e9"],
   },
 ];
 
