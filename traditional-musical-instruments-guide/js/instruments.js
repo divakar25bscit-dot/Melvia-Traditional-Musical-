@@ -92,6 +92,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
     imageEmoji: "🎸",
     colors: ["#7c3aed", "#f59e0b"],
+    state: "Uttar Pradesh",
   },
   {
     id: "erhu",
@@ -398,6 +399,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     imageEmoji: "🎹",
     colors: ["#10b981", "#0ea5e9"],
+    state: "Uttar Pradesh",
   },
   {
     id: "veena",
@@ -416,6 +418,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
     imageEmoji: "🎸",
     colors: ["#ef4444", "#f59e0b"],
+    state: "Tamil Nadu",
   },
   {
     id: "tabla",
@@ -434,6 +437,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
     imageEmoji: "🥁",
     colors: ["#f59e0b", "#ef4444"],
+    state: "Uttar Pradesh",
   },
   {
     id: "mridangam",
@@ -452,6 +456,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
     imageEmoji: "🥁",
     colors: ["#ef4444", "#10b981"],
+    state: "Tamil Nadu",
   },
   {
     id: "bansuri",
@@ -470,6 +475,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
     imageEmoji: "🎶",
     colors: ["#10b981", "#f59e0b"],
+    state: "Uttar Pradesh",
   },
   {
     id: "nadaswaram",
@@ -488,6 +494,7 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
     imageEmoji: "🎷",
     colors: ["#ef4444", "#7c3aed"],
+    state: "Tamil Nadu",
   },
   {
     id: "thavil",
@@ -506,14 +513,169 @@ const INSTRUMENTS = [
     audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
     imageEmoji: "🥁",
     colors: ["#1f2937", "#ef4444"],
+    state: "Tamil Nadu",
+  },
+  {
+    id: "edakka",
+    name: "Edakka",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Hourglass Drum",
+    description:
+      "A small hourglass-shaped drum from Kerala, played with a single curved stick. The edakka produces a sharp, resonant tone and is central to temple ritual music.",
+    history:
+      "The edakka has been used in Kerala temples for centuries, accompanying panchavadyam and other ritual ensembles. It is considered a sacred instrument in Hindu temple worship.",
+    howPlayed: "Held vertically and struck with a single thin stick on one head while the other hand modulates tension on the lacing to change pitch.",
+    culturalSignificance:
+      "An essential part of Kerala's temple music, the edakka is played during daily rituals and annual festivals, believed to please the deities.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    imageEmoji: "🥁",
+    colors: ["#ef4444", "#10b981"],
+    state: "Kerala",
+  },
+  {
+    id: "chenda",
+    name: "Chenda",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Cylindrical Drum",
+    description:
+      "A loud, cylindrical wooden drum from Kerala with two skin heads. The chenda produces powerful, penetrating rhythms and is played during temple festivals and processions.",
+    history:
+      "The chenda has been part of Kerala's cultural landscape for centuries, featured in temple art forms like Kathakali, Theyyam, and Melam ensembles.",
+    howPlayed: "Suspended from the neck and played with two curved sticks, producing loud, energetic beats that can be heard over long distances.",
+    culturalSignificance:
+      "The chenda is integral to Kerala's festival culture, especially during Pooram festivals where hundreds of chenda players perform together.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    imageEmoji: "🥁",
+    colors: ["#f59e0b", "#ef4444"],
+    state: "Kerala",
+  },
+  {
+    id: "ghatam",
+    name: "Ghatam",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Clay Pot Drum",
+    description:
+      "A clay pot percussion instrument from Tamil Nadu, played with hands and fingers. The ghatam produces a deep, earthy tone and is tuned by adjusting the amount of water inside.",
+    history:
+      "The ghatam has been used in South Indian music for centuries, mentioned in ancient Tamil literature and temple inscriptions.",
+    howPlayed: "Played with the palms, fingers, and wrists while the pot is pressed against the player's stomach, producing bass tones, slaps, and clicks.",
+    culturalSignificance:
+      "A key percussion instrument in Carnatic music concerts, the ghatam adds earthy texture to rhythmic accompaniment.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    imageEmoji: "🪣",
+    colors: ["#7c3aed", "#ef4444"],
+    state: "Tamil Nadu",
+  },
+  {
+    id: "kanjira",
+    name: "Kanjira",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Frame Drum",
+    description:
+      "A small frame drum from South India with a single skin head and jingles around the rim. The kanjira produces a bright, sharp sound with a distinctive slap tone.",
+    history:
+      "Developed in South India and incorporated into Carnatic music in the 20th century, the kanjira became a standard accompaniment instrument.",
+    howPlayed: "Held in one hand and struck with the fingers and palm of the other, producing a wide range of tones from deep bass to sharp slaps.",
+    culturalSignificance:
+      "An essential part of Carnatic percussion ensembles, the kanjira adds sparkle and drive to rhythmic compositions.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    imageEmoji: "🪘",
+    colors: ["#10b981", "#f59e0b"],
+    state: "Tamil Nadu",
+  },
+  {
+    id: "sarod",
+    name: "Sarod",
+    region: "South Asia",
+    countries: ["India"],
+    category: "String",
+    family: "Fretless Lute",
+    description:
+      "A fretless stringed instrument with a metal fingerboard and resonator covered in skin. The sarod produces a deep, resonant, and sustained tone ideal for Hindustani classical music.",
+    history:
+      "The sarod evolved from the Afghan rubab and was refined in North India during the 19th century, becoming a leading instrument of Hindustani classical tradition.",
+    howPlayed: "Plucked with a triangular plectrum (java) while the left hand slides on the fretless metal fingerboard to produce glides and microtones.",
+    culturalSignificance:
+      "A principal solo instrument in North Indian classical music, the sarod is associated with the Senia gharana and other musical lineages.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    imageEmoji: "🎸",
+    colors: ["#ef4444", "#f59e0b"],
+    state: "Uttar Pradesh",
+  },
+  {
+    id: "shehnai",
+    name: "Shehnai",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Wind",
+    family: "Double-reed",
+    description:
+      "A double-reed wind instrument with a wooden body and flared metal bell. The shehnai produces a bright, penetrating sound traditionally played at auspicious occasions.",
+    history:
+      "The shehnai has been played in North India for centuries, becoming especially prominent in wedding ceremonies and temple festivals.",
+    howPlayed: "Blown through a double reed with finger holes controlling pitch, often using circular breathing for sustained notes.",
+    culturalSignificance:
+      "Considered auspicious, the shehnai is played at weddings, religious ceremonies, and formal events across North India.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    imageEmoji: "🎷",
+    colors: ["#ef4444", "#7c3aed"],
+    state: "Uttar Pradesh",
+  },
+  {
+    id: "mizhavu",
+    name: "Mizhavu",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Copper Pot Drum",
+    description:
+      "A large copper pot drum covered with skin, from Kerala. The mizhavu produces deep, resonant tones and is used in Kutiyattam, Sanskrit theatre, and temple rituals.",
+    history:
+      "The mizhavu has been associated with Kutiyattam, a UNESCO-recognized Sanskrit theatre tradition of Kerala, for over a thousand years.",
+    howPlayed: "Played with the hands while the pot is placed on the floor or held, producing bass tones, slaps, and rhythmic patterns.",
+    culturalSignificance:
+      "Considered sacred in Kerala's temple tradition, the mizhavu is played only by specific communities during ritual performances.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    imageEmoji: "🥁",
+    colors: ["#7c3aed", "#0ea5e9"],
+    state: "Kerala",
+  },
+  {
+    id: "nagaland-drum",
+    name: "Naga Log Drum",
+    region: "South Asia",
+    countries: ["India"],
+    category: "Percussion",
+    family: "Slit Drum",
+    description:
+      "A large hollowed-out log with slit openings, from Nagaland in Northeast India. The log drum produces deep, resonant tones used for community communication and celebration.",
+    history:
+      "Log drums have been used by Naga tribes for generations, serving as both musical instruments and communication tools between villages.",
+    howPlayed: "Struck with wooden mallets on the slit openings to produce different pitches and rhythmic patterns.",
+    culturalSignificance:
+      "Central to Naga community life, log drums are played during festivals, headhunting ceremonies (historically), and village gatherings.",
+    audioSample: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    imageEmoji: "🪵",
+    colors: ["#6b7280", "#f59e0b"],
+    state: "Nagaland",
   },
 ];
 
 // Derived lookup sets used for filters
 const REGIONS = [...new Set(INSTRUMENTS.map((i) => i.region))].sort();
 const CATEGORIES = [...new Set(INSTRUMENTS.map((i) => i.category))].sort();
+const STATES = [...new Set(INSTRUMENTS.filter((i) => i.state).map((i) => i.state))].sort();
 
 // Globals used by main.js
 window.INSTRUMENTS = INSTRUMENTS;
 window.REGIONS = REGIONS;
 window.CATEGORIES = CATEGORIES;
+window.STATES = STATES;

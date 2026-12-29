@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Regional Instruments | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Explore traditional musical instruments from Indian states — Tamil Nadu, Kerala, Karnataka, Andhra Pradesh, and beyond." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Regional exploration page styles */
+    .regions-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Region cards grid */
+    .state-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .state-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .state-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .state-visual {
+      position: relative;
+      height: 200px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .state-icon {
+      font-size: 5rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
+      transition: transform var(--transition);
+    }
+
+    .state-card:hover .state-icon {
+      transform: scale(1.15);
+    }
+
+    .state-category-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .state-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .state-name {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .state-instrument-count {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .state-description {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .state-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .state-arrow {
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+    }
+
+    .state-card:hover .state-arrow {
+      color: var(--color-primary);
+    }
+
+    /* Instrument highlight grid */
+    .instruments-highlight {
+      margin-bottom: 3rem;
+    }
+
+    .instruments-highlight h2 {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+      color: var(--color-text);
+    }
+
+    .instruments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .instrument-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .instrument-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .instrument-visual {
+      position: relative;
+      height: 160px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .instrument-icon {
+      font-size: 3.5rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    .instrument-badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .instrument-info {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .instrument-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .instrument-category {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      background: var(--color-accent-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* CTA */
+    .regions-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .regions-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .state-cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .instruments-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#regions-content">Skip to regional content</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link">Audio Samples</a></li>
+          <li><a href="videos.html" class="nav-link">Video Learning</a></li>
+          <li><a href="history.html" class="nav-link">History</a></li>
+          <li><a href="indian-regions.html" class="nav-link active">Indian Regions</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="dashboard.html" class="nav-link">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">⭐</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Regional Exploration Page -->
+  <main class="regions-page" id="regions-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Regional Instruments of India</h1>
+        <p>Explore traditional instruments from Indian states — Tamil Nadu, Kerala, Karnataka, Andhra Pradesh, and beyond.</p>
+      </div>
+
+      <!-- State cards -->
+      <div class="state-cards-grid" id="state-cards-grid">
+        <!-- State cards injected by JS -->
+      </div>
+
+      <!-- Featured instruments -->
+      <section class="instruments-highlight">
+        <h2>Featured Instruments by State</h2>
+        <div class="instruments-grid" id="instruments-grid">
+          <!-- Instruments injected by JS -->
+        </div>
+      </section>
+
+      <div class="regions-cta">
+        <p style="font-size:1.1rem; color:var(--color-text-muted); margin-bottom:1.5rem;">
+          Want to learn more about these instruments and their cultural contexts?
+        </p>
+        <a href="history.html" class="btn btn-primary btn-lg">Explore Instrument History</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/indian-regions.js"></script>
+</body>
+</html>
