@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instrument Quiz | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Test your knowledge of traditional musical instruments with this interactive quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Quiz page specific styles */
+    .quiz-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Quiz container */
+    .quiz-container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--color-shadow);
+    }
+
+    /* Quiz progress */
+    .quiz-progress {
+      display: flex;
+      gap: 0.5rem;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+    }
+
+    .progress-step {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .progress-step.active {
+      background: #fff;
+    }
+
+    .progress-step.completed {
+      background: #10b981;
+    }
+
+    /* Question screen */
+    .quiz-screen {
+      padding: 2.5rem;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .quiz-screen.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-question {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 2rem;
+      color: var(--color-text);
+      line-height: 1.4;
+    }
+
+    .quiz-question-number {
+      display: inline-block;
+      background: var(--color-primary);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 0.75rem;
+      vertical-align: middle;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 1rem;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-light);
+      transform: translateX(5px);
+    }
+
+    .quiz-option input {
+      accent-color: var(--color-primary);
+      width: 20px;
+      height: 20px;
+    }
+
+    .quiz-option.selected {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-light);
+    }
+
+    .quiz-option.correct {
+      border-color: #10b981;
+      background-color: #ecfdf5;
+    }
+
+    .quiz-option.wrong {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+    }
+
+    /* Quiz controls */
+    .quiz-controls {
+      display: flex;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg);
+    }
+
+    .btn-quiz {
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-quiz:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    .btn-reset:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    /* Results screen */
+    .quiz-results {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .quiz-score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.4);
+    }
+
+    .quiz-score-value {
+      font-family: var(--font-serif);
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .quiz-score-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .quiz-results h2 {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .quiz-results-message {
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .quiz-results-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .quiz-stat {
+      text-align: center;
+    }
+
+    .quiz-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      display: block;
+    }
+
+    .quiz-stat-label {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .quiz-review {
+      margin-top: 2rem;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .quiz-review h3 {
+      font-size: 1.25rem;
+      color: var(--color-text);
+      margin-bottom: 1rem;
+    }
+
+    .review-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+    }
+
+    .review-item.correct {
+      border-left: 4px solid #10b981;
+      background: #ecfdf5;
+    }
+
+    .review-item.wrong {
+      border-left: 4px solid #ef4444;
+      background: #fef2f2;
+    }
+
+    .review-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .review-content {
+      flex: 1;
+    }
+
+    .review-question {
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+    }
+
+    .review-answer {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .review-correct {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .review-user-answer {
+      color: #ef4444;
+      font-weight: 600;
+    }
+
+    /* CTA */
+    .quiz-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .quiz-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .quiz-container {
+        border-radius: 0;
+      }
+      .quiz-screen {
+        padding: 1.5rem 1rem;
+      }
+      .quiz-question {
+        font-size: 1.25rem;
+      }
+      .quiz-options {
+        gap: 0.5rem;
+      }
+      .quiz-option {
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#quiz-content">Skip to quiz</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link">Audio Samples</a></li>
+          <li><a href="videos.html" class="nav-link">Video Learning</a></li>
+          <li><a href="history.html" class="nav-link">History</a></li>
+          <li><a href="indian-regions.html" class="nav-link">Indian Regions</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="favorites.html" class="nav-link">Favorites</a></li>
+          <li><a href="collections.html" class="nav-link">Collections</a></li>
+          <li><a href="learning.html" class="nav-link">Learning Center</a></li>
+          <li><a href="quiz.html" class="nav-link active">Quiz</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">🤍</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Quiz Page -->
+  <main class="quiz-page" id="quiz-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Instrument Knowledge Quiz</h1>
+        <p>Test your knowledge of traditional musical instruments from around the world.</p>
+      </div>
+
+      <div class="quiz-container">
+        <!-- Progress bar -->
+        <div class="quiz-progress" id="quiz-progress">
+          <!-- Progress steps injected by JS -->
+        </div>
+
+        <!-- Start screen -->
+        <div class="quiz-screen active" id="quiz-start">
+          <div class="quiz-question">
+            <span class="quiz-question-number">Welcome!</span>
+            Ready to test your instrument knowledge?
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" id="btn-start-quiz">
+              <span style="font-size: 2rem;">🎵</span>
+              <span>Start Quiz (${totalQuestions} questions)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question screens -->
+        <!-- Injected by JS -->
+
+        <!-- Results screen -->
+        <div class="quiz-screen" id="quiz-results">
+          <div class="quiz-results-content">
+            <div class="quiz-score-circle">
+              <span class="quiz-score-value" id="quiz-score-value">0</span>
+              <span class="quiz-score-label">Score</span>
+            </div>
+            <h2 id="quiz-results-title">Great Job!</h2>
+            <p class="quiz-results-message" id="quiz-results-message"></p>
+            <div class="quiz-results-stats">
+              <div class="quiz-stat">
+                <span class="quiz-stat-value" id="quiz-stat-correct">0</span>
+                <span class="quiz-stat-label">Correct</span>
+              </div>
+              <div class="quiz-stat">
+                <span class="quiz-stat-value" id="quiz-stat-wrong">0</span>
+                <span class="quiz-stat-label">Wrong</span>
+              </div>
+              <div class="quiz-stat">
+                <span class="quiz-stat-value" id="quiz-stat-percent">0%</span>
+                <span class="quiz-stat-label">Accuracy</span>
+              </div>
+            </div>
+            <div class="quiz-review" id="quiz-review">
+              <h3>Review Your Answers</h3>
+              <!-- Review items injected by JS -->
+            </div>
+            <div class="quiz-controls" style="margin-top: 2rem;">
+              <button class="btn btn-quiz btn-next" id="btn-restart-quiz">Take Quiz Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-cta">
+        <p style="font-size:1.1rem; color:var(--color-text-muted); margin-bottom:1.5rem;">
+          Want to learn more before taking the quiz?
+        </p>
+        <a href="learning.html" class="btn btn-primary btn-lg">Visit Learning Center</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
