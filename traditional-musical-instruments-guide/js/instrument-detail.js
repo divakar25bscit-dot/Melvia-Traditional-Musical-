@@ -87,6 +87,16 @@
     }
   }
 
+  function addToCollection(collectionId, instrumentId) {
+    const coll = state.collections[collectionId];
+    if (!coll) return;
+    if (!coll.instruments) coll.instruments = [];
+    if (!coll.instruments.includes(instrumentId)) {
+      coll.instruments.push(instrumentId);
+      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
+    }
+  }
+
   // ---------- Materials ----------
   const instrumentMaterials = {
     djembe: "Hardwood body (single piece), goatskin or cowhide drumhead, rope or nylon tuning cords.",
@@ -201,6 +211,29 @@
 
     const inst = INSTRUMENTS.find((i) => i.id === id);
     renderInstrument(inst);
+
+    // Set up collection dropdown
+    const collectionSelect = document.querySelector(".collection-select");
+    if (collectionSelect) {
+      collectionSelect.setAttribute("data-inst-id", id);
+      Object.keys(state.collections).forEach((collId) => {
+        const coll = state.collections[collId];
+        const option = document.createElement("option");
+        option.value = collId;
+        option.textContent = coll.name;
+        if (coll.instruments && coll.instruments.includes(id)) {
+          option.disabled = true;
+          option.textContent = `✓ ${coll.name}`;
+        }
+        collectionSelect.appendChild(option);
+      });
+      collectionSelect.addEventListener("change", (e) => {
+        const collId = e.target.value;
+        if (!collId) return;
+        addToCollection(collId, id);
+        e.target.value = "";
+      });
+    }
 
     // Favorite button click
     els.detailFavBtn.addEventListener("click", (e) => {

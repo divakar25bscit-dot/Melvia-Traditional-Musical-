@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Organize and manage your discovered traditional musical instruments into personal collections." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Collections page specific styles */
+    .collections-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Collection stats */
+    .collections-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .collections-stat {
+      text-align: center;
+      padding: 1rem 1.5rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      min-width: 120px;
+    }
+
+    .collections-stat-number {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      display: block;
+    }
+
+    .collections-stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    /* Create collection */
+    .create-collection {
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--color-shadow);
+    }
+
+    .create-collection h3 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .create-form {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .create-form input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      font-family: var(--font-sans);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+    }
+
+    .create-form input[type="text"]:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+    }
+
+    .create-form .color-picker {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .color-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .color-option:hover {
+      transform: scale(1.1);
+      border-color: var(--color-primary);
+    }
+
+    .color-option.selected {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+    }
+
+    .create-form button {
+      min-width: 100px;
+    }
+
+    /* Collections grid */
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .collection-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .collection-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .collection-visual {
+      position: relative;
+      height: 160px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .collection-icon {
+      font-size: 4rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.1));
+      transition: transform var(--transition);
+    }
+
+    .collection-card:hover .collection-icon {
+      transform: scale(1.15);
+    }
+
+    .collection-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .collection-name {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .collection-count {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .collection-description {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .collection-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .collection-actions button {
+      flex: 1;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Empty state */
+    .collections-empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .collections-empty .empty-icon {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .collections-empty h3 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      color: var(--color-text);
+    }
+
+    .collections-empty p {
+      margin: 0 0 1.5rem;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .collections-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Collection detail modal */
+    .collection-detail-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+    }
+
+    .collection-detail-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .collection-detail-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92%;
+      max-width: 700px;
+      max-height: 85vh;
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+    }
+
+    .collection-detail-header {
+      padding: 1.5rem 2rem;
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .collection-detail-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin: 0;
+      color: #fff;
+    }
+
+    .collection-detail-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .collection-detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .detail-item-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .detail-item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+    }
+
+    .detail-item-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .detail-item-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+    }
+
+    .detail-item-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .detail-item-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .detail-item-actions button {
+      flex: 1;
+      padding: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+    }
+
+    .detail-item-actions button.remove {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    .detail-item-actions button.remove:hover {
+      background: #fef2f2;
+    }
+
+    .collection-detail-footer {
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .collection-stats {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .collections-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .collections-grid {
+        grid-template-columns: 1fr;
+      }
+      .create-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .create-form button {
+        width: 100%;
+      }
+      .collection-detail-container {
+        width: 94%;
+        max-height: 90vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#collections-content">Skip to collections</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link">Audio Samples</a></li>
+          <li><a href="videos.html" class="nav-link">Video Learning</a></li>
+          <li><a href="history.html" class="nav-link">History</a></li>
+          <li><a href="indian-regions.html" class="nav-link">Indian Regions</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="favorites.html" class="nav-link">Favorites</a></li>
+          <li><a href="collections.html" class="nav-link active">Collections</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">🤍</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Collections Page -->
+  <main class="collections-page" id="collections-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>My Collections</h1>
+        <p>Organize and manage your discovered traditional instruments into personal collections.</p>
+      </div>
+
+      <div class="collections-stats">
+        <div class="collections-stat">
+          <span class="collections-stat-number" id="stat-collection-count">0</span>
+          <span class="collections-stat-label">Collections</span>
+        </div>
+        <div class="collections-stat">
+          <span class="collections-stat-number" id="stat-collection-instruments">0</span>
+          <span class="collections-stat-label">Saved Instruments</span>
+        </div>
+      </div>
+
+      <!-- Create Collection -->
+      <div class="create-collection">
+        <h3>Create New Collection</h3>
+        <form id="create-collection-form" class="create-form" novalidate>
+          <input type="text" id="collection-name" placeholder="Collection name (e.g., 'My Favorites', 'African Drums')" maxlength="50" required />
+          <div class="color-picker" id="color-picker">
+            <!-- Color options injected by JS -->
+          </div>
+          <button type="submit" class="btn btn-primary" id="create-collection-btn">Create</button>
+        </form>
+      </div>
+
+      <!-- Collections Grid -->
+      <div class="collections-grid" id="collections-grid">
+        <!-- Collection cards injected by JS -->
+      </div>
+
+      <div class="collections-empty" id="collections-empty" style="display:none;">
+        <div class="empty-icon">📁</div>
+        <h3>No collections yet</h3>
+        <p>Create your first collection to start organizing instruments.</p>
+      </div>
+
+      <div class="collections-cta">
+        <p style="font-size:1.1rem; color:var(--color-text-muted); margin-bottom:1.5rem;">
+          Ready to explore instruments and add them to your collections?
+        </p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Browse Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Collection Detail Modal -->
+  <div class="collection-detail-modal" id="collection-detail-modal" role="dialog" aria-modal="true" aria-labelledby="collection-detail-title">
+    <div class="collection-detail-backdrop"></div>
+    <div class="collection-detail-container">
+      <div class="collection-detail-header">
+        <h2 id="collection-detail-title">Collection Name</h2>
+        <button class="collection-detail-close" id="collection-detail-close" aria-label="Close collection details">✕</button>
+      </div>
+      <div class="collection-detail-body" id="collection-detail-body">
+        <!-- Collection items injected by JS -->
+      </div>
+      <div class="collection-detail-footer">
+        <div class="collection-stats" id="collection-stats">0 instruments</div>
+        <button class="btn btn-outline" id="collection-detail-rename">Rename</button>
+        <button class="btn btn-outline remove-collection-btn" id="collection-detail-delete" style="color:var(--color-danger); border-color:var(--color-danger);">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/collections.js"></script>
+</body>
+</html>

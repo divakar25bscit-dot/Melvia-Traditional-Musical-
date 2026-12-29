@@ -131,6 +131,16 @@
     renderVideos();
   }
 
+  function addToCollection(collectionId, instrumentId) {
+    const coll = state.collections[collectionId];
+    if (!coll) return;
+    if (!coll.instruments) coll.instruments = [];
+    if (!coll.instruments.includes(instrumentId)) {
+      coll.instruments.push(instrumentId);
+      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
+    }
+  }
+
   // ---------- Render ----------
   function renderVideos() {
     if (!els.videoGrid) return;
@@ -194,6 +204,11 @@
           <p class="video-description">${escapeHtml(videoDesc)}</p>
         </div>
         <div class="video-footer">
+          <div class="card-add-collection">
+            <select class="collection-select" data-inst-id="${inst.id}">
+              <option value="">Add to collection</option>
+            </select>
+          </div>
           <span class="video-duration">Demo</span>
           <button class="video-fav ${isFav ? "active" : ""}" aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}" title="${isFav ? "Remove from favorites" : "Add to favorites"}" style="margin:0;">
             ${isFav ? "❤️" : "🤍"}
@@ -246,6 +261,28 @@
         e.preventDefault();
         toggleFavorite(inst.id, favBtn);
       });
+
+      // Populate collection dropdown
+      const collectionSelect = card.querySelector(".collection-select");
+      if (collectionSelect) {
+        Object.keys(state.collections).forEach((collId) => {
+          const coll = state.collections[collId];
+          const option = document.createElement("option");
+          option.value = collId;
+          option.textContent = coll.name;
+          if (coll.instruments && coll.instruments.includes(inst.id)) {
+            option.disabled = true;
+            option.textContent = `✓ ${coll.name}`;
+          }
+          collectionSelect.appendChild(option);
+        });
+        collectionSelect.addEventListener("change", (e) => {
+          const collId = e.target.value;
+          if (!collId) return;
+          addToCollection(collId, inst.id);
+          e.target.value = "";
+        });
+      }
 
       els.videoGrid.appendChild(card);
     });

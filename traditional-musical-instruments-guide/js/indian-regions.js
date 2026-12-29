@@ -94,6 +94,16 @@
     updateFavBadge();
   }
 
+  function addToCollection(collectionId, instrumentId) {
+    const coll = state.collections[collectionId];
+    if (!coll) return;
+    if (!coll.instruments) coll.instruments = [];
+    if (!coll.instruments.includes(instrumentId)) {
+      coll.instruments.push(instrumentId);
+      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
+    }
+  }
+
   // Get instruments by state
   function getInstrumentsByState(stateName) {
     return INSTRUMENTS.filter((i) => i.state === stateName);
@@ -187,6 +197,11 @@
           <span class="instrument-category">${escapeHtml(inst.category)}</span>
         </div>
         <div class="gallery-footer" style="padding:0.75rem 1rem; border-top:none; display:flex; justify-content:space-between; align-items:center;">
+          <div class="card-add-collection">
+            <select class="collection-select" data-inst-id="${inst.id}">
+              <option value="">Add to collection</option>
+            </select>
+          </div>
           <button class="gallery-fav ${isFav ? "active" : ""}" aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}" title="${isFav ? "Remove from favorites" : "Add to favorites"}" style="margin:0;">
             ${isFav ? "❤️" : "🤍"}
           </button>
@@ -200,6 +215,28 @@
         e.preventDefault();
         toggleFavorite(inst.id, favBtn);
       });
+
+      // Populate collection dropdown
+      const collectionSelect = item.querySelector(".collection-select");
+      if (collectionSelect) {
+        Object.keys(state.collections).forEach((collId) => {
+          const coll = state.collections[collId];
+          const option = document.createElement("option");
+          option.value = collId;
+          option.textContent = coll.name;
+          if (coll.instruments && coll.instruments.includes(inst.id)) {
+            option.disabled = true;
+            option.textContent = `✓ ${coll.name}`;
+          }
+          collectionSelect.appendChild(option);
+        });
+        collectionSelect.addEventListener("change", (e) => {
+          const collId = e.target.value;
+          if (!collId) return;
+          addToCollection(collId, inst.id);
+          e.target.value = "";
+        });
+      }
 
       els.instrumentsGrid.appendChild(item);
     });

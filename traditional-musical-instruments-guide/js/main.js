@@ -189,6 +189,11 @@ function renderInstruments() {
         <p class="card-excerpt">${escapeHtml(inst.description)}</p>
         <div class="card-footer">
           <span class="card-category">${escapeHtml(inst.category)}</span>
+          <div class="card-add-collection">
+            <select class="collection-select" data-inst-id="${inst.id}">
+              <option value="">Add to collection</option>
+            </select>
+          </div>
           <button class="card-fav ${state.favorites.has(inst.id) ? "active" : ""}" aria-label="Toggle favorite for ${inst.name}" title="Add to favorites">
             ${state.favorites.has(inst.id) ? "❤️" : "🤍"}
           </button>
@@ -211,6 +216,28 @@ function renderInstruments() {
     });
 
     els.instrumentsGrid.appendChild(card);
+
+    // Populate collection dropdown
+    const collectionSelect = card.querySelector(".collection-select");
+    if (collectionSelect) {
+      Object.keys(state.collections).forEach((collId) => {
+        const coll = state.collections[collId];
+        const option = document.createElement("option");
+        option.value = collId;
+        option.textContent = coll.name;
+        if (coll.instruments && coll.instruments.includes(inst.id)) {
+          option.disabled = true;
+          option.textContent = `✓ ${coll.name}`;
+        }
+        collectionSelect.appendChild(option);
+      });
+      collectionSelect.addEventListener("change", (e) => {
+        const collId = e.target.value;
+        if (!collId) return;
+        addToCollection(collId, inst.id);
+        e.target.value = "";
+      });
+    });
   });
 }
 
@@ -424,6 +451,16 @@ function toggleFavorite(id) {
 
 function persistFavorites() {
   localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
+}
+
+function addToCollection(collectionId, instrumentId) {
+  const coll = state.collections[collectionId];
+  if (!coll) return;
+  if (!coll.instruments) coll.instruments = [];
+  if (!coll.instruments.includes(instrumentId)) {
+    coll.instruments.push(instrumentId);
+    localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
+  }
 }
 
 function updateFavBadge() {
