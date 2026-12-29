@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Center | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="Educational resources for students: instrument classification, interesting facts, cultural information, and learning notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Learning page specific styles */
+    .learning-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Learning tabs */
+    .learning-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 1rem;
+    }
+
+    .tab-btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--color-primary);
+      color: #fff;
+      border-bottom-color: var(--color-primary);
+    }
+
+    /* Tab content */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interesting facts */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .fact-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .fact-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+    }
+
+    .fact-number {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin: 0;
+    }
+
+    .fact-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      color: var(--color-text);
+    }
+
+    .fact-text {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Instrument classification */
+    .classification-section {
+      margin-bottom: 3rem;
+    }
+
+    .classification-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .class-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--color-shadow);
+    }
+
+    .class-table th {
+      background: var(--color-primary);
+      color: #fff;
+      padding: 1rem;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .class-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.95rem;
+      color: var(--color-text);
+    }
+
+    .class-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .class-table tr:hover {
+      background-color: var(--color-bg);
+    }
+
+    .class-icon {
+      font-size: 1.5rem;
+    }
+
+    .class-example {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    /* Educational notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .note-card {
+      background: var(--color-surface);
+      border-left: 4px solid var(--color-primary);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .note-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+    }
+
+    .note-icon {
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .note-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+    }
+
+    .note-text {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Cultural information */
+    .culture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .culture-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .culture-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--color-shadow);
+    }
+
+    .culture-icon {
+      font-size: 2.5rem;
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .culture-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+    }
+
+    .culture-text {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .culture-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin-top: auto;
+    }
+
+    /* Quick quiz */
+    .quiz-section {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light));
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-top: 3rem;
+      color: #fff;
+    }
+
+    .quiz-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+      color: #fff;
+    }
+
+    .quiz-question {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .quiz-option:hover {
+      background: rgba(255,255,255,0.2);
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    .quiz-option input {
+      accent-color: #fff;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #fff;
+      min-height: 1.2rem;
+    }
+
+    /* CTA */
+    .learning-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .learning-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .learning-tabs {
+        flex-direction: column;
+        align-items: stretch;
+        border-bottom: none;
+      }
+      .tab-btn {
+        border-bottom: 1px solid var(--color-border);
+        border-radius: 0;
+        text-align: left;
+      }
+      .class-table {
+        font-size: 0.85rem;
+      }
+      .class-table th,
+      .class-table td {
+        padding: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#learning-content">Skip to learning content</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link">Audio Samples</a></li>
+          <li><a href="videos.html" class="nav-link">Video Learning</a></li>
+          <li><a href="history.html" class="nav-link">History</a></li>
+          <li><a href="indian-regions.html" class="nav-link">Indian Regions</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="favorites.html" class="nav-link">Favorites</a></li>
+          <li><a href="collections.html" class="nav-link">Collections</a></li>
+          <li><a href="learning.html" class="nav-link active">Learning Center</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">🤍</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Learning Center Page -->
+  <main class="learning-page" id="learning-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Learning Center</h1>
+        <p>Educational resources for students — instrument classification, cultural information, and fascinating facts about traditional music.</p>
+      </div>
+
+      <!-- Learning Tabs -->
+      <div class="learning-tabs">
+        <button class="tab-btn active" data-tab="facts">🎯 Interesting Facts</button>
+        <button class="tab-btn" data-tab="classification">📚 Instrument Classification</button>
+        <button class="tab-btn" data-tab="notes">📝 Educational Notes</button>
+        <button class="tab-btn" data-tab="culture">🌍 Cultural Information</button>
+        <button class="tab-btn" data-tab="quiz">🧠 Quick Quiz</button>
+      </div>
+
+      <!-- Tab: Interesting Facts -->
+      <section class="tab-panel active" id="tab-facts">
+        <h2 style="font-family:var(--font-serif); font-size:2rem; margin-bottom:1.5rem; color:var(--color-text);">Did You Know?</h2>
+        <div class="facts-grid">
+          <div class="fact-card">
+            <p class="fact-number">1</p>
+            <h3 class="fact-title">Oldest Known Instrument</h3>
+            <p class="fact-text">A flute carved from a vulture wing bone, found in Hohle Fels cave in Germany, dates back over 40,000 years — making it the oldest known musical instrument in human history.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">2</p>
+            <h3 class="fact-title">The Didgeridoo's Age</h3>
+            <p class="fact-text">The Australian didgeridoo is among the world's oldest wind instruments, with Aboriginal Australians playing it for at least 1,500 years in ceremonies and storytelling.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">3</p>
+            <h3 class="fact-title">Talking Drums Speak</h3>
+            <p class="fact-text">West African talking drums can mimic the tones of human speech. Skilled players can "speak" entire sentences across villages by squeezing tension cords to change pitch.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">4</p>
+            <h3 class="fact-title">Kora's 21 Strings</h3>
+            <p class="fact-text">The West African kora has 21 strings and is played by griots — hereditary storytellers who preserve centuries of history, genealogy, and praise songs through music.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">5</p>
+            <h3 class="fact-title">Gamelan Ensembles</h3>
+            <p class="fact-text">Indonesian gamelan orchestras can include 25+ musicians playing bronze metallophones, gongs, drums, and bamboo flutes in intricate, interlocking patterns.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">6</p>
+            <h3 class="fact-title">Veena's Divine Status</h3>
+            <p class="fact-text">The Indian veena is associated with Saraswati, the Hindu goddess of knowledge, music, and the arts, and has been played for over 2,000 years.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">7</p>
+            <h3 class="fact-title">Bagpipes Worldwide</h3>
+            <p class="fact-text">Bagpipes exist in many forms across Europe, the Middle East, and North Africa — not just in Scotland! Each region has its own unique version.</p>
+          </div>
+          <div class="fact-card">
+            <p class="fact-number">8</p>
+            <h3 class="fact-title">Hurdy-Gurdy's Wheel</h3>
+            <p class="fact-text">The hurdy-gurdy produces sound by a crank-turned rosined wheel rubbing against strings — like a mechanical violin played with a keyboard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Instrument Classification -->
+      <section class="tab-panel" id="tab-classification">
+        <h2 style="font-family:var(--font-serif); font-size:2rem; margin-bottom:1rem; color:var(--color-text);">Hornbostel-Sachs Classification</h2>
+        <p style="color:var(--color-text-muted); margin-bottom:2rem;">
+          The Hornbostel-Sachs system (1914) is the global standard for classifying musical instruments by how they produce sound. It has five main categories:
+        </p>
+        <div class="classification-section">
+          <table class="class-table">
+            <thead>
+              <tr>
+                <th style="width:20%;">Class</th>
+                <th style="width:30%;">How Sound Is Made</th>
+                <th style="width:30%;">Examples</th>
+                <th style="width:20%;">Traditional Instruments</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="class-icon">🔔</span> Idiophones</td>
+                <td>The instrument's body vibrates to produce sound (struck, shaken, or scraped)</td>
+                <td>Gamelan, xylophone, cymbals, castanets</td>
+                <td class="class-example">Gamelan (Indonesia), Talking Drum (West Africa)</td>
+              </tr>
+              <tr>
+                <td><span class="class-icon">🥁</span> Membranophones</td>
+                <td>A stretched membrane (skin or synthetic) vibrates when struck</td>
+                <td>Djembe, tabla, mridangam, darbuka, snare drum</td>
+                <td class="class-example">Djembe (West Africa), Tabla (India), Thavil (South India)</td>
+              </tr>
+              <tr>
+                <td><span class="class-icon">🎸</span> Chordophones</td>
+                <td>Vibrating strings produce sound (plucked, bowed, or strummed)</td>
+                <td>Sitar, veena, guitar, violin, harp, kora</td>
+                <td class="class-example">Sitar (India), Kora (West Africa), Veena (India)</td>
+              </tr>
+              <tr>
+                <td><span class="class-icon">🎷</span> Aerophones</td>
+                <td>Air vibrates within or across the instrument (blown)</td>
+                <td>Flute, clarinet, trumpet, ney, bansuri, bagpipes</td>
+                <td class="class-example">Bansuri (India), Duduk (Armenia), Didgeridoo (Australia)</td>
+              </tr>
+              <tr>
+                <td><span class="class-icon">🎹</span> Electrophones</td>
+                <td>Sound is produced or amplified electronically</td>
+                <td>Synthesizer, theremin, electric guitar, Hammond organ</td>
+                <td class="class-example">Harmonium (India, free-reed electric)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="classification-section" style="margin-top:2rem;">
+          <h3>String Subcategories</h3>
+          <p style="color:var(--color-text-muted); margin-bottom:1rem;">
+            String instruments are further divided by how the strings are played:
+          </p>
+          <table class="class-table">
+            <thead>
+              <tr><th>Subcategory</th><th>Playing Method</th><th>Examples</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plucked</strong></td>
+                <td>Strings plucked with fingers or plectrum</td>
+                <td>Sitar, veena, kora, guitar, lute, oud</td>
+              </tr>
+              <tr>
+                <td><strong>Bowed</strong></td>
+                <td>Strings played with a bow</td>
+                <td>Erhu, violin, fiddle, nyckelharpa</td>
+              </tr>
+              <tr>
+                <td><strong>Struck</strong></td>
+                <td>Strings struck with hammers</td>
+                <td>Piano, hammered dulcimer, santur</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Educational Notes -->
+      <section class="tab-panel" id="tab-notes">
+        <h2 style="font-family:var(--font-serif); font-size:2rem; margin-bottom:1.5rem; color:var(--color-text);">Study Notes</h2>
+        <div class="notes-grid">
+          <div class="note-card">
+            <div class="note-icon">🎵</div>
+            <h3 class="note-title">What Is Timbre?</h3>
+            <p class="note-text">Timbre (pronounced "tam-ber") is the unique "color" or quality of a sound. It's what makes a djembe sound different from a tabla, even when playing the same note at the same volume.</p>
+          </div>
+          <div class="note-card">
+            <div class="note-icon">🎼</div>
+            <h3 class="note-title">Rhythm vs. Melody</h3>
+            <p class="note-text">Rhythm is the pattern of sounds and silences in time. Melody is a sequence of musical notes perceived as a single entity. Percussion instruments focus on rhythm; string and wind instruments often carry melody.</p>
+          </div>
+          <div class="note-card">
+            <div class="note-icon">🎯</div>
+            <h3 class="note-title">What Is a Raga?</h3>
+            <p class="note-text">In Indian classical music, a raga is a melodic framework with specific notes, rules, and emotional associations. Each raga is traditionally performed at a specific time of day or season.</p>
+          </div>
+          <div class="note-card">
+            <div class="note-icon">🥁</div>
+            <h3 class="note-title">Understanding Tala</h3>
+            <p class="note-text">Tala is the rhythmic cycle in Indian classical music. It consists of a fixed number of beats that repeat, providing the structure for improvisation and composition.</p>
+          </div>
+          <div class="note-card">
+            <div class="note-icon">🎶</div>
+            <h3 class="note-title">Microtones</h3>
+            <p class="note-text">Many traditional instruments (sitar, erhu, ney) can play microtones — notes between the standard notes of a Western piano. This creates the expressive slides and bends characteristic of these traditions.</p>
+          </div>
+          <div class="note-card">
+            <div class="note-icon">📜</div>
+            <h3 class="note-title">Oral Tradition</h3>
+            <p class="note-text">Most traditional music is taught by ear rather than written notation. Master musicians pass techniques, songs, and cultural meaning directly to students through generations.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Cultural Information -->
+      <section class="tab-panel" id="tab-culture">
+        <h2 style="font-family:var(--font-serif); font-size:2rem; margin-bottom:1.5rem; color:var(--color-text);">Music & Culture Around the World</h2>
+        <div class="culture-grid">
+          <div class="culture-card">
+            <div class="culture-icon">🌍</div>
+            <h3 class="culture-title">West Africa</h3>
+            <p class="culture-text">Music is central to community life. Griots (hereditary storytellers) use instruments like the kora and djembe to preserve history, genealogy, and social values across generations.</p>
+            <span class="culture-region">Djembe • Kora • Talking Drum</span>
+          </div>
+          <div class="culture-card">
+            <div class="culture-icon">🪔</div>
+            <h3 class="culture-title">South Asia</h3>
+            <p class="culture-text">Hindustani (North) and Carnatic (South) classical traditions use instruments like the sitar, tabla, veena, and mridangam, deeply connected to spiritual practice and ragas.</p>
+            <span class="culture-region">Sitar • Tabla • Veena • Mridangam</span>
+          </div>
+          <div class="culture-card">
+            <div class="culture-icon">🏮</div>
+            <h3 class="culture-title">East Asia</h3>
+            <p class="culture-text">Instruments like the erhu, shamisen, and guqin reflect Confucian, Daoist, and Buddhist aesthetics emphasizing subtlety, restraint, and harmony with nature.</p>
+            <span class="culture-region">Erhu • Shamisen • Guqin</span>
+          </div>
+          <div class="culture-card">
+            <div class="culture-icon">🏯</div>
+            <h3 class="culture-title">Southeast Asia</h3>
+            <p class="culture-text">Gamelan ensembles from Java and Bali use bronze metallophones and gongs in interlocking patterns, accompanying wayang shadow puppet theater and temple ceremonies.</p>
+            <span class="culture-region">Gamelan • Angklung • Suling</span>
+          </div>
+          <div class="culture-card">
+            <div class="culture-icon">🕌</div>
+            <h3 class="culture-title">Middle East & North Africa</h3>
+            <p class="culture-text">The oud, ney, and darbuka are central to maqam-based music and Sufi mysticism, influencing European classical music through medieval Spain.</p>
+            <span class="culture-region">Oud • Ney • Darbuka</span>
+          </div>
+          <div class="culture-card">
+            <div class="culture-icon">🏔️</div>
+            <h3 class="culture-title">The Andes</h3>
+            <p class="culture-text">Andean Indigenous peoples (Aymara, Quechua) use pan flutes and charangos in agricultural festivals and ceremonies connecting communities to mountain landscapes.</p>
+            <span class="culture-region">Pan Flute • Charango • Siku</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Quick Quiz -->
+      <section class="tab-panel" id="tab-quiz">
+        <h2 style="font-family:var(--font-serif); font-size:2rem; margin-bottom:1.5rem; color:var(--color-text);">Test Your Knowledge</h2>
+        <div class="quiz-section">
+          <h3>Instrument Classification Quiz</h3>
+          <div class="quiz-question" id="quiz-question">Which category does the djembe belong to?</div>
+          <div class="quiz-options" id="quiz-options">
+            <!-- Options injected by JS -->
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <div class="learning-cta">
+        <p style="font-size:1.1rem; color:var(--color-text-muted); margin-bottom:1.5rem;">Ready to explore these instruments yourself?</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Browse All Instruments</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/learning.js"></script>
+</body>
+</html>
