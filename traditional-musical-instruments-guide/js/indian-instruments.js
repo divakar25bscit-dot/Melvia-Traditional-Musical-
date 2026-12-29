@@ -1,9 +1,13 @@
-// Traditional Musical Instruments Guide — Indian Instruments Page Logic
+// Traditional Musical Instruments Guide — Indian Instruments Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    instruments: [],
+    favorites: new Set(),
+    userId: null,
   };
 
   const els = {
@@ -12,27 +16,42 @@
     favCount: document.getElementById("fav-count"),
   };
 
-  // Filter instruments from India
-  const indianInstruments = INSTRUMENTS.filter((i) =>
-    i.countries.some((c) => c.toLowerCase().includes("india"))
-  );
-
-  // Sort to match requested order: veena, sitar, tabla, mridangam, flute, nadaswaram, thavil
-  const order = ["veena", "sitar", "tabla", "mridangam", "bansuri", "nadaswaram", "thavil"];
-  indianInstruments.sort((a, b) => {
-    const ai = order.indexOf(a.id);
-    const bi = order.indexOf(b.id);
-    if (ai === -1 && bi === -1) return 0;
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
-
   function escapeHtml(text) {
     if (!text) return "";
     const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    // Filter instruments from India
+    const indianInstruments = state.instruments.filter((i) =>
+      i.countries.some((c) => c.toLowerCase().includes("india"))
+    );
+
+    // Sort to match requested order: veena, sitar, tabla, mridangam, flute, nadaswaram, thavil
+    const order = ["veena", "sitar", "tabla", "mridangam", "bansuri", "nadaswaram", "thavil"];
+    indianInstruments.sort((a, b) => {
+      const ai = order.indexOf(a.id);
+      const bi = order.indexOf(b.id);
+      if (ai === -1 && bi === -1) return 0;
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    renderIndianInstruments(indianInstruments);
+    updateFavBadge();
   }
 
   function updateFavBadge() {
@@ -46,35 +65,33 @@
     }
   }
 
-  function toggleFavorite(id, btn) {
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
+
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       btn.classList.remove("active");
       btn.textContent = "🤍";
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       btn.classList.add("active");
       btn.textContent = "❤️";
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
+    renderIndianInstruments(state.instruments.filter((i) => i.countries.some((c) => c.toLowerCase().includes("india"))));
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  function renderIndianInstruments() {
+  function renderIndianInstruments(instruments) {
     if (!els.indianGrid) return;
     els.indianGrid.innerHTML = "";
 
-    indianInstruments.forEach((inst) => {
+    instruments.forEach((inst) => {
       const isFav = state.favorites.has(inst.id);
 
       const card = document.createElement("a");
@@ -107,8 +124,9 @@
 
       card.addEventListener("click", (e) => {
         if (e.target.closest(".card-fav")) return;
+        if (e.target.closest(".card-add-collection")) return;
         e.preventDefault();
-        recordRecentlyViewed(inst.id);
+        localStorage.setItem("tmi_view_instrument", inst.id);
         window.location.href = `instrument-detail.html?id=${inst.id}`;
       });
 
@@ -119,25 +137,16 @@
         toggleFavorite(inst.id, favBtn);
       });
 
-      // Populate collection dropdown
       const collectionSelect = card.querySelector(".collection-select");
-      if (collectionSelect) {
-        Object.keys(state.collections).forEach((collId) => {
-          const coll = state.collections[collId];
-          const option = document.createElement("option");
-          option.value = collId;
-          option.textContent = coll.name;
-          if (coll.instruments && coll.instruments.includes(inst.id)) {
-            option.disabled = true;
-            option.textContent = `✓ ${coll.name}`;
-          }
-          collectionSelect.appendChild(option);
-        });
+      if (collectionSelect && state.userId) {
+        populateCollectionDropdown(collectionSelect, inst.id);
         collectionSelect.addEventListener("change", (e) => {
           const collId = e.target.value;
           if (!collId) return;
-          addToCollection(collId, inst.id);
-          e.target.value = "";
+          db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+            e.target.value = "";
+            showToast("Added to collection!");
+          });
         });
       }
 
@@ -145,16 +154,55 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderIndianInstruments();
+  async function populateCollectionDropdown(select, instrumentId) {
+    if (!state.userId) return;
+    const collections = await db.getCollections(state.userId);
+    select.innerHTML = '<option value="">Add to collection</option>';
+    collections.forEach((coll) => {
+      const alreadyHas = (coll.instruments || []).includes(instrumentId);
+      const option = document.createElement("option");
+      option.value = coll.id;
+      option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+      if (alreadyHas) option.disabled = true;
+      select.appendChild(option);
+    });
+  }
 
-    // If coming back from browse with a selected instrument, open its modal
-    const viewId = localStorage.getItem("tmi_view_instrument");
-    if (viewId) {
-      localStorage.removeItem("tmi_view_instrument");
-      // We can't open the modal on this page; user is redirected to index.html#browse
-      // where main.js will handle opening the modal if needed.
-    }
-  });
+  function showToast(message) {
+    const existing = document.querySelector(".toast");
+    if (existing) existing.remove();
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--color-text);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-xl);
+      font-size: 0.9rem;
+      box-shadow: var(--color-shadow);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+      max-width: 80%;
+      text-align: center;
+    `;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.transform = "translateX(-50%) translateY(0)";
+      toast.style.opacity = "1";
+    });
+    setTimeout(() => {
+      toast.style.transform = "translateX(-50%) translateY(100px)";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
 })();

@@ -1,8 +1,8 @@
-// Traditional Musical Instruments Guide — Categories Page Logic
+// Traditional Musical Instruments Guide — Categories Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
-  const CATEGORIES = window.CATEGORIES || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
 
   const els = {
     categoriesGrid: document.getElementById("categories-grid"),
@@ -10,7 +10,6 @@
     categorySearch: document.getElementById("category-search"),
   };
 
-  // Category icons
   const categoryIcons = {
     Percussion: "🥁",
     String: "🎸",
@@ -29,8 +28,9 @@
     Electronic: "Instruments that generate or process sound using electronic circuits and components.",
   };
 
-  // State
   const state = {
+    instruments: [],
+    categories: [],
     categorySearchQuery: "",
   };
 
@@ -41,26 +41,36 @@
     return div.innerHTML;
   }
 
+  async function init() {
+    state.instruments = await db.getInstruments();
+    state.categories = await db.getCategories();
+    renderFamilyLegend();
+    renderCategories();
+
+    if (els.categorySearch) {
+      els.categorySearch.addEventListener("input", () => {
+        state.categorySearchQuery = els.categorySearch.value.trim();
+        renderCategories();
+      });
+    }
+  }
+
   function getCategoryData() {
     const map = {};
-    CATEGORIES.forEach((cat) => {
-      map[cat] = {
-        name: cat,
+    state.categories.forEach((cat) => {
+      map[cat.name] = {
+        name: cat.name,
         count: 0,
-        icon: categoryIcons[cat] || "🎵",
+        icon: cat.emoji || categoryIcons[cat.name] || "🎵",
       };
     });
 
-    INSTRUMENTS.forEach((inst) => {
+    state.instruments.forEach((inst) => {
       if (map[inst.category]) {
         map[inst.category].count += 1;
         map[inst.category].icon = categoryIcons[inst.category] || map[inst.category].icon;
       } else {
-        map[inst.category] = {
-          name: inst.category,
-          count: 1,
-          icon: categoryIcons[inst.category] || "🎵",
-        };
+        map[inst.category] = { name: inst.category, count: 1, icon: categoryIcons[inst.category] || "🎵" };
       }
     });
 
@@ -69,7 +79,7 @@
 
   function renderFamilyLegend() {
     if (!els.familyLegend) return;
-    const families = [...new Set(INSTRUMENTS.map((i) => i.category))].sort();
+    const families = [...new Set(state.instruments.map((i) => i.category))].sort();
     els.familyLegend.innerHTML = "";
     families.forEach((family) => {
       const chip = document.createElement("span");
@@ -126,15 +136,5 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    renderFamilyLegend();
-    renderCategories();
-
-    if (els.categorySearch) {
-      els.categorySearch.addEventListener("input", () => {
-        state.categorySearchQuery = els.categorySearch.value.trim();
-        renderCategories();
-      });
-    }
-  });
+  document.addEventListener("DOMContentLoaded", init);
 })();

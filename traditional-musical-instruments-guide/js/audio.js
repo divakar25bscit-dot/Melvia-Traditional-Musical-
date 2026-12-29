@@ -1,14 +1,17 @@
-// Traditional Musical Instruments Guide — Audio Samples Page Logic
+// Traditional Musical Instruments Guide — Audio Samples Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    instruments: [],
+    favorites: new Set(),
     searchQuery: "",
     favoritesOnly: false,
+    userId: null,
   };
 
-  // Track currently playing audio element
   let currentAudio = null;
   let currentCard = null;
 
@@ -24,21 +27,20 @@
     favCount: document.getElementById("fav-count"),
   };
 
-  // Category icons
-  const categoryIcons = {
-    Percussion: "🥁",
-    String: "🎸",
-    Wind: "🎷",
-    Keyboard: "🎹",
-    Brass: "🎺",
-    Electronic: "🎛️",
-  };
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
 
-  function escapeHtml(text) {
-    if (!text) return "";
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    updateFavBadge();
+    updateFavoritesOnlyBtn();
+    renderAudio();
   }
 
   function updateFavBadge() {
@@ -52,36 +54,28 @@
     }
   }
 
-  function isFavorite(id) {
-    return state.favorites.has(id);
-  }
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
 
-  function toggleFavorite(id, btn) {
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       btn.classList.remove("active");
       btn.textContent = "🤍";
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       btn.classList.add("active");
       btn.textContent = "❤️";
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
-    renderAudio(); // re-render to reflect favorites-only state
+    renderAudio();
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  // ---------- Audio management ----------
   function stopAllAudio() {
     if (currentAudio) {
       currentAudio.pause();
@@ -95,9 +89,7 @@
   }
 
   function playAudio(audioEl, card) {
-    // Stop any currently playing audio
     stopAllAudio();
-
     currentAudio = audioEl;
     currentCard = card;
     card.classList.add("playing");
@@ -109,7 +101,6 @@
       currentCard = null;
     });
 
-    // When audio ends, clear playing state
     audioEl.addEventListener(
       "ended",
       function onEnded() {
@@ -122,32 +113,27 @@
     );
   }
 
-  // ---------- Filtering ----------
   function getFilteredInstruments() {
-    return INSTRUMENTS.filter((inst) => {
-      // Only instruments with audio samples
+    return state.instruments.filter((inst) => {
       if (!inst.audioSample) return false;
 
       const matchesSearch =
         inst.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.region.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.category.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-        inst.countries.some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
+        (inst.countries || []).some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
 
-      const matchesFav = !state.favoritesOnly || isFavorite(inst.id);
+      const matchesFav = !state.favoritesOnly || state.favorites.has(inst.id);
 
       return matchesSearch && matchesFav;
     });
   }
 
-  // ---------- Render ----------
   function renderAudio() {
     if (!els.audioGrid) return;
     const filtered = getFilteredInstruments();
 
-    els.audioCount.textContent = `${filtered.length} instrument${
-      filtered.length !== 1 ? "s" : ""
-    } with audio`;
+    els.audioCount.textContent = `${filtered.length} instrument${filtered.length !== 1 ? "s" : ""} with audio`;
 
     if (filtered.length === 0) {
       els.audioGrid.style.display = "none";
@@ -161,7 +147,7 @@
     els.audioGrid.innerHTML = "";
 
     filtered.forEach((inst) => {
-      const isFav = isFavorite(inst.id);
+      const isFav = state.favorites.has(inst.id);
 
       const card = document.createElement("article");
       card.className = "audio-card";
@@ -174,15 +160,9 @@
         </div>
         <div class="audio-info">
           <h3 class="audio-name">${escapeHtml(inst.name)}</h3>
-          <p class="audio-region">${escapeHtml(inst.region)} — ${escapeHtml(
-        inst.countries.join(", ")
-      )}</p>
+          <p class="audio-region">${escapeHtml(inst.region)} — ${escapeHtml(inst.countries.join(", "))}</p>
           <div class="audio-player-container">
-            <audio
-              id="audio-${inst.id}"
-              src="${escapeHtml(inst.audioSample)}"
-              preload="none"
-            ></audio>
+            <audio id="audio-${inst.id}" src="${escapeHtml(inst.audioSample)}" preload="none"></audio>
           </div>
         </div>
         <div class="gallery-footer" style="padding:1rem 1.25rem; border-top:none; display:flex; justify-content:space-between; align-items:center;">
@@ -198,7 +178,6 @@
         </div>
       `;
 
-      // Set up audio element
       const audioEl = card.querySelector(`#audio-${inst.id}`);
       audioEl.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -215,7 +194,6 @@
         }
       });
 
-      // Audio ended handler
       audioEl.addEventListener("ended", () => {
         card.classList.remove("playing");
         if (currentAudio === audioEl) {
@@ -224,7 +202,6 @@
         }
       });
 
-      // Favorite button
       const favBtn = card.querySelector(".gallery-fav");
       favBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -232,25 +209,16 @@
         toggleFavorite(inst.id, favBtn);
       });
 
-      // Populate collection dropdown
       const collectionSelect = card.querySelector(".collection-select");
-      if (collectionSelect) {
-        Object.keys(state.collections).forEach((collId) => {
-          const coll = state.collections[collId];
-          const option = document.createElement("option");
-          option.value = collId;
-          option.textContent = coll.name;
-          if (coll.instruments && coll.instruments.includes(inst.id)) {
-            option.disabled = true;
-            option.textContent = `✓ ${coll.name}`;
-          }
-          collectionSelect.appendChild(option);
-        });
+      if (collectionSelect && state.userId) {
+        populateCollectionDropdown(collectionSelect, inst.id);
         collectionSelect.addEventListener("change", (e) => {
           const collId = e.target.value;
           if (!collId) return;
-          addToCollection(collId, inst.id);
-          e.target.value = "";
+          db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+            e.target.value = "";
+            showToast("Added to collection!");
+          });
         });
       }
 
@@ -258,7 +226,20 @@
     });
   }
 
-  // ---------- Filter chips (favorites only toggle) ----------
+  async function populateCollectionDropdown(select, instrumentId) {
+    if (!state.userId) return;
+    const collections = await db.getCollections(state.userId);
+    select.innerHTML = '<option value="">Add to collection</option>';
+    collections.forEach((coll) => {
+      const alreadyHas = (coll.instruments || []).includes(instrumentId);
+      const option = document.createElement("option");
+      option.value = coll.id;
+      option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+      if (alreadyHas) option.disabled = true;
+      select.appendChild(option);
+    });
+  }
+
   function updateFavoritesOnlyBtn() {
     if (els.favoritesOnlyBtn) {
       if (state.favoritesOnly) {
@@ -272,11 +253,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    updateFavoritesOnlyBtn();
-    renderAudio();
+    init();
 
-    // Search
     if (els.audioSearch) {
       els.audioSearch.addEventListener("input", () => {
         state.searchQuery = els.audioSearch.value.trim();
@@ -284,14 +262,12 @@
       });
     }
 
-    // Pause all
     if (els.pauseAllBtn) {
       els.pauseAllBtn.addEventListener("click", () => {
         stopAllAudio();
       });
     }
 
-    // Favorites only toggle
     if (els.favoritesOnlyBtn) {
       els.favoritesOnlyBtn.addEventListener("click", () => {
         state.favoritesOnly = !state.favoritesOnly;
@@ -300,7 +276,6 @@
       });
     }
 
-    // Clear filters
     if (els.clearFiltersBtn) {
       els.clearFiltersBtn.addEventListener("click", () => {
         state.searchQuery = "";
@@ -311,7 +286,6 @@
       });
     }
 
-    // Stop all audio when page visibility changes
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         stopAllAudio();

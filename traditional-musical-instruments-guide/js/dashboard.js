@@ -1,17 +1,15 @@
-// Traditional Musical Instruments Guide — Dashboard Logic
+// Traditional Musical Instruments Guide — Dashboard Logic (Database-backed)
 
 (function () {
-  // ---------- Globals from instruments.js ----------
-  const INSTRUMENTS = window.INSTRUMENTS || [];
-  const CATEGORIES = window.CATEGORIES || [];
-
-  // ---------- State ----------
+  const db = window.db;
+  const dbAuth = window.dbAuth;
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
-    recentlyViewed: JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]"),
+    instruments: [],
+    favorites: new Set(),
+    recentlyViewed: [],
+    userId: null,
   };
 
-  // ---------- DOM Elements ----------
   const els = {
     categoriesGrid: document.getElementById("categories-grid"),
     recentContainer: document.getElementById("recent-container"),
@@ -26,7 +24,6 @@
     viewFavoritesDashboard: document.getElementById("view-favorites-dashboard"),
   };
 
-  // ---------- Helpers ----------
   function escapeHtml(text) {
     if (!text) return "";
     const div = document.createElement("div");
@@ -34,10 +31,37 @@
     return div.innerHTML;
   }
 
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    const recentIds = JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]");
+    state.recentlyViewed = recentIds;
+
+    updateFavBadge();
+    renderCategories();
+    renderRecentlyViewed();
+    renderPopular();
+    renderSavedCollections();
+
+    const viewId = localStorage.getItem("tmi_view_instrument");
+    if (viewId) {
+      localStorage.removeItem("tmi_view_instrument");
+    }
+  }
+
   function updateFavBadge() {
     const count = state.favorites.size;
     if (els.favCount) {
       els.favCount.textContent = count;
+      els.favCount.style.display = count > 0 ? "block" : "none";
     }
     if (els.favBtn) {
       els.favBtn.setAttribute("aria-label", `View favorites (${count})`);
@@ -48,66 +72,55 @@
     }
   }
 
-  function toggleFavorite(id, btn) {
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
+
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       if (btn) {
         btn.classList.remove("active");
         btn.textContent = "🤍";
       }
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       if (btn) {
         btn.classList.add("active");
         btn.textContent = "❤️";
       }
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
     renderSavedCollections();
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  // ---------- Category Data ----------
   function getCategoryData() {
     const map = {};
-    CATEGORIES.forEach((cat) => {
-      map[cat] = {
-        name: cat,
-        count: 0,
-        icon: "🎵",
-      };
+    const categories = [...new Set(state.instruments.map((i) => i.category))];
+    categories.forEach((cat) => {
+      map[cat] = { name: cat, count: 0, icon: "🎵" };
     });
 
-    // Category icons
     const categoryIcons = {
       Percussion: "🥁",
       String: "🎸",
       Wind: "🎷",
       Keyboard: "🎹",
-      "Brass": "🎺",
-      "Electronic": "🎛️",
+      Brass: "🎺",
+      Electronic: "🎛️",
     };
 
-    INSTRUMENTS.forEach((inst) => {
+    state.instruments.forEach((inst) => {
       if (map[inst.category]) {
         map[inst.category].count += 1;
+        map[inst.category].icon = categoryIcons[inst.category] || map[inst.category].icon;
+      } else {
+        map[inst.category] = { name: inst.category, count: 1, icon: categoryIcons[inst.category] || "🎵" };
       }
-      map[inst.category] = map[inst.category] || {
-        name: inst.category,
-        count: 0,
-        icon: categoryIcons[inst.category] || "🎵",
-      };
-      map[inst.category].icon = categoryIcons[inst.category] || map[inst.category].icon;
     });
 
     return Object.values(map).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
@@ -125,15 +138,12 @@
     return descriptions[category] || "Traditional instruments from around the world.";
   }
 
-  // ---------- Render Categories ----------
-  function renderCategories() {
+  async function renderCategories() {
     if (!els.categoriesGrid) return;
     const categories = getCategoryData();
     els.categoriesGrid.innerHTML = "";
 
-    if (els.statCategories) {
-      els.statCategories.textContent = categories.length;
-    }
+    if (els.statCategories) els.statCategories.textContent = categories.length;
 
     categories.forEach((cat) => {
       const card = document.createElement("a");
@@ -148,28 +158,22 @@
         </div>
         <span class="category-count">${cat.count} instruments</span>
       `;
-      // Click to filter by category on browse page
       card.addEventListener("click", (e) => {
-        // Store filter in localStorage so browse page can apply it
         localStorage.setItem("tmi_category_filter", cat.name);
       });
       els.categoriesGrid.appendChild(card);
     });
   }
 
-  // ---------- Render Recently Viewed ----------
-  function renderRecentlyViewed() {
+  async function renderRecentlyViewed() {
     if (!els.recentContainer) return;
 
-    // Build list of recently viewed instruments (most recent first)
     const recentIds = [...state.recentlyViewed].reverse();
     const recentInstruments = recentIds
-      .map((id) => INSTRUMENTS.find((i) => i.id === id))
+      .map((id) => state.instruments.find((i) => i.id === id))
       .filter(Boolean);
 
-    if (els.statRecent) {
-      els.statRecent.textContent = recentInstruments.length;
-    }
+    if (els.statRecent) els.statRecent.textContent = recentInstruments.length;
 
     if (recentInstruments.length === 0) {
       els.recentContainer.innerHTML = `
@@ -182,7 +186,6 @@
       return;
     }
 
-    // Horizontal list style for recently viewed
     const list = document.createElement("div");
     list.className = "recent-list";
 
@@ -209,30 +212,15 @@
     els.recentContainer.appendChild(list);
   }
 
-  // ---------- Record Recently Viewed ----------
-  function recordRecentlyViewed(id) {
-    if (!id) return;
-    const arr = state.recentlyViewed.filter((itemId) => itemId !== id);
-    arr.unshift(id);
-    // Keep last 10
-    state.recentlyViewed = arr.slice(0, 10);
-    localStorage.setItem("tmi_recently_viewed", JSON.stringify(state.recentlyViewed));
-  }
-
-  // ---------- Render Popular Instruments ----------
-  function renderPopular() {
+  async function renderPopular() {
     if (!els.popularGrid) return;
 
-    // Popular = instruments not yet recently viewed, sorted by some order
-    // We'll show a curated set of featured instruments
     const popularIds = ["sitar", "djembe", "kora", "didgeridoo", "erhu", "bagpipes"];
     const popularInstruments = popularIds
-      .map((id) => INSTRUMENTS.find((i) => i.id === id))
+      .map((id) => state.instruments.find((i) => i.id === id))
       .filter(Boolean);
 
-    if (els.statInstruments) {
-      els.statInstruments.textContent = INSTRUMENTS.length;
-    }
+    if (els.statInstruments) els.statInstruments.textContent = state.instruments.length;
 
     els.popularGrid.innerHTML = "";
     popularInstruments.forEach((inst) => {
@@ -241,16 +229,26 @@
     });
   }
 
-  // ---------- Render Saved Collections (Favorites) ----------
-  function renderSavedCollections() {
+  async function renderSavedCollections() {
     if (!els.savedContainer) return;
 
-    const favInstruments = INSTRUMENTS.filter((i) => state.favorites.has(i.id));
+    if (!state.userId) {
+      els.savedContainer.innerHTML = `
+        <div class="empty-section">
+          <div class="empty-icon">🤍</div>
+          <h3>Log in to save collections</h3>
+          <p>Log in to save instruments to your collections.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const favInstruments = state.instruments.filter((i) => state.favorites.has(i.id));
 
     if (favInstruments.length === 0) {
       els.savedContainer.innerHTML = `
         <div class="empty-section">
-          <div class="empty-icon">⭐</div>
+          <div class="empty-icon">🤍</div>
           <h3>No saved collections yet</h3>
           <p>Bookmark instruments to save them here.</p>
         </div>
@@ -270,7 +268,6 @@
     els.savedContainer.appendChild(grid);
   }
 
-  // ---------- Create Dashboard Card ----------
   function createDashboardCard(inst, isSaved = false) {
     const card = document.createElement("a");
     card.className = "dashboard-card";
@@ -290,11 +287,6 @@
         <p class="card-excerpt">${escapeHtml(inst.description)}</p>
         <div class="card-footer">
           <span class="card-category">${escapeHtml(inst.category)}</span>
-          <div class="card-add-collection">
-            <select class="collection-select" data-inst-id="${inst.id}">
-              <option value="">Add to collection</option>
-            </select>
-          </div>
           <button class="card-fav dashboard-small ${isFav || isSaved ? "active" : ""}" aria-label="${isFav || isSaved ? "Remove from favorites" : "Add to favorites"}" title="${isFav || isSaved ? "Remove from favorites" : "Add to favorites"}">
             ${isFav || isSaved ? "❤️" : "🤍"}
           </button>
@@ -316,32 +308,21 @@
       toggleFavorite(inst.id, favBtn);
     });
 
-    // Populate collection dropdown
-    const collectionSelect = card.querySelector(".collection-select");
-    if (collectionSelect) {
-      Object.keys(state.collections).forEach((collId) => {
-        const coll = state.collections[collId];
-        const option = document.createElement("option");
-        option.value = collId;
-        option.textContent = coll.name;
-        if (coll.instruments && coll.instruments.includes(inst.id)) {
-          option.disabled = true;
-          option.textContent = `✓ ${coll.name}`;
-        }
-        collectionSelect.appendChild(option);
-      });
-      collectionSelect.addEventListener("change", (e) => {
-        const collId = e.target.value;
-        if (!collId) return;
-        addToCollection(collId, inst.id);
-        e.target.value = "";
-      });
-    }
-
     return card;
   }
 
-  // ---------- View Favorites Link ----------
+  function recordRecentlyViewed(id) {
+    if (!id) return;
+    try {
+      const arr = JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]");
+      const filtered = arr.filter((itemId) => itemId !== id);
+      filtered.unshift(id);
+      localStorage.setItem("tmi_recently_viewed", JSON.stringify(filtered.slice(0, 10)));
+    } catch (e) {
+      console.warn("Failed to record recently viewed:", e);
+    }
+  }
+
   if (els.viewFavoritesDashboard) {
     els.viewFavoritesDashboard.addEventListener("click", (e) => {
       e.preventDefault();
@@ -350,21 +331,5 @@
     });
   }
 
-  // ---------- Init ----------
-  document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderCategories();
-    renderRecentlyViewed();
-    renderPopular();
-    renderSavedCollections();
-
-    // If a recently viewed instrument was flagged, record it
-    const viewId = localStorage.getItem("tmi_view_instrument");
-    if (viewId) {
-      recordRecentlyViewed(viewId);
-      localStorage.removeItem("tmi_view_instrument");
-      // Re-render recent section
-      renderRecentlyViewed();
-    }
-  });
+  document.addEventListener("DOMContentLoaded", init);
 })();

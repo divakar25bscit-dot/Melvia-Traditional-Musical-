@@ -679,3 +679,25 @@ window.INSTRUMENTS = INSTRUMENTS;
 window.REGIONS = REGIONS;
 window.CATEGORIES = CATEGORIES;
 window.STATES = STATES;
+
+// Sync instruments data with database on load
+document.addEventListener("DOMContentLoaded", async () => {
+  const db = window.db;
+  if (db) {
+    const existing = await db.getInstruments();
+    if (existing.length === 0) {
+      // Seed database with instruments data
+      for (const inst of INSTRUMENTS) {
+        await db.createInstrument(inst, "system");
+      }
+    }
+    // Also seed categories if empty
+    const cats = await db.getCategories();
+    if (cats.length === 0) {
+      const categoryNames = [...new Set(INSTRUMENTS.map((i) => i.category))];
+      for (const catName of categoryNames) {
+        await db.createCategory({ name: catName, description: `${catName} instruments`, emoji: "🎵" });
+      }
+    }
+  }
+});

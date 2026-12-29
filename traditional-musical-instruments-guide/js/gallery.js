@@ -1,11 +1,15 @@
-// Traditional Musical Instruments Guide — Gallery Page Logic
+// Traditional Musical Instruments Guide — Gallery Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    instruments: [],
+    favorites: new Set(),
     searchQuery: "",
-    activeFilter: "all", // category or "all"
+    activeFilter: "all",
+    userId: null,
   };
 
   const els = {
@@ -19,7 +23,6 @@
     favCount: document.getElementById("fav-count"),
   };
 
-  // Category icons
   const categoryIcons = {
     Percussion: "🥁",
     String: "🎸",
@@ -34,6 +37,22 @@
     const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    updateFavBadge();
+    renderFilterChips();
+    renderGallery();
   }
 
   function updateFavBadge() {
@@ -51,37 +70,36 @@
     return state.favorites.has(id);
   }
 
-  function toggleFavorite(id, btn) {
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
+
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       btn.classList.remove("active");
       btn.textContent = "🤍";
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       btn.classList.add("active");
       btn.textContent = "❤️";
     }
     localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
-  }
-
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
+    renderGallery();
   }
 
   function getFilteredInstruments() {
-    return INSTRUMENTS.filter((inst) => {
+    return state.instruments.filter((inst) => {
       const matchesSearch =
         inst.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.region.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.category.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-        inst.countries.some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
+        (inst.countries || []).some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
 
       const matchesFilter =
         state.activeFilter === "all" || inst.category === state.activeFilter;
@@ -92,10 +110,9 @@
 
   function renderFilterChips() {
     if (!els.filterChips) return;
-    const categories = [...new Set(INSTRUMENTS.map((i) => i.category))].sort();
+    const categories = [...new Set(state.instruments.map((i) => i.category))].sort();
     els.filterChips.innerHTML = "";
 
-    // All chip
     const allChip = document.createElement("button");
     allChip.className = `filter-chip ${state.activeFilter === "all" ? "active" : ""}`;
     allChip.textContent = "All Instruments";
@@ -126,8 +143,7 @@
     const chips = els.filterChips.querySelectorAll(".filter-chip");
     chips.forEach((chip) => {
       const isAll = chip.textContent === "All Instruments";
-      const cat = isAll ? "all" : chip.textContent.replace(/^[^\w]*(\w+).*$/, "$1");
-      const active = isAll ? state.activeFilter === "all" : state.activeFilter === cat;
+      const active = isAll ? state.activeFilter === "all" : state.activeFilter === chip.textContent.replace(/^[^\w]*(\w+).*$/, "$1");
       chip.classList.toggle("active", active);
       chip.setAttribute("aria-pressed", active);
     });
@@ -168,7 +184,7 @@
           <p class="gallery-region">${escapeHtml(inst.region)}</p>
           <p class="gallery-description">${escapeHtml(inst.description)}</p>
         </div>
-        <div class="gallery-footer">
+        <div class="gallery-footer" style="padding:1rem 1.25rem; border-top:none; display:flex; justify-content:space-between; align-items:center;">
           <div class="card-add-collection">
             <select class="collection-select" data-inst-id="${inst.id}">
               <option value="">Add to collection</option>
@@ -188,25 +204,16 @@
         toggleFavorite(inst.id, favBtn);
       });
 
-      // Populate collection dropdown
       const collectionSelect = item.querySelector(".collection-select");
-      if (collectionSelect) {
-        Object.keys(state.collections).forEach((collId) => {
-          const coll = state.collections[collId];
-          const option = document.createElement("option");
-          option.value = collId;
-          option.textContent = coll.name;
-          if (coll.instruments && coll.instruments.includes(inst.id)) {
-            option.disabled = true;
-            option.textContent = `✓ ${coll.name}`;
-          }
-          collectionSelect.appendChild(option);
-        });
+      if (collectionSelect && state.userId) {
+        populateCollectionDropdown(collectionSelect, inst.id);
         collectionSelect.addEventListener("change", (e) => {
           const collId = e.target.value;
           if (!collId) return;
-          addToCollection(collId, inst.id);
-          e.target.value = "";
+          db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+            e.target.value = "";
+            showToast("Added to collection!");
+          });
         });
       }
 
@@ -214,12 +221,59 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderFilterChips();
-    renderGallery();
+  async function populateCollectionDropdown(select, instrumentId) {
+    if (!state.userId) return;
+    const collections = await db.getCollections(state.userId);
+    select.innerHTML = '<option value="">Add to collection</option>';
+    collections.forEach((coll) => {
+      const alreadyHas = (coll.instruments || []).includes(instrumentId);
+      const option = document.createElement("option");
+      option.value = coll.id;
+      option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+      if (alreadyHas) option.disabled = true;
+      select.appendChild(option);
+    });
+  }
 
-    // Search
+  function showToast(message) {
+    const existing = document.querySelector(".toast");
+    if (existing) existing.remove();
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--color-text);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-xl);
+      font-size: 0.9rem;
+      box-shadow: var(--color-shadow);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+      max-width: 80%;
+      text-align: center;
+    `;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.transform = "translateX(-50%) translateY(0)";
+      toast.style.opacity = "1";
+    });
+    setTimeout(() => {
+      toast.style.transform = "translateX(-50%) translateY(100px)";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    init();
+
     if (els.gallerySearch) {
       els.gallerySearch.addEventListener("input", () => {
         state.searchQuery = els.gallerySearch.value.trim();
@@ -227,7 +281,6 @@
       });
     }
 
-    // Clear filters
     if (els.clearFiltersBtn) {
       els.clearFiltersBtn.addEventListener("click", () => {
         state.searchQuery = "";

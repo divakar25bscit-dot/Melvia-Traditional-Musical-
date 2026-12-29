@@ -1,11 +1,15 @@
-// Traditional Musical Instruments Guide — Video Learning Page Logic
+// Traditional Musical Instruments Guide — Video Learning Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    instruments: [],
+    favorites: new Set(),
     searchQuery: "",
-    activeFilter: "all", // category or "all"
+    activeFilter: "all",
+    userId: null,
   };
 
   const els = {
@@ -19,7 +23,6 @@
     favCount: document.getElementById("fav-count"),
   };
 
-  // Category icons
   const categoryIcons = {
     Percussion: "🥁",
     String: "🎸",
@@ -29,8 +32,6 @@
     Electronic: "🎛️",
   };
 
-  // Video data — each instrument has a placeholder video URL
-  // In production, replace these with real video URLs (YouTube, Vimeo, or self-hosted MP4)
   const videoData = {
     djembe: "https://www.w3schools.com/html/mov_bbb.mp4",
     kora: "https://www.w3schools.com/html/mov_bbb.mp4",
@@ -60,9 +61,15 @@
     thavil: "https://www.w3schools.com/html/mov_bbb.mp4",
     accordion: "https://www.w3schools.com/html/mov_bbb.mp4",
     harmonium: "https://www.w3schools.com/html/mov_bbb.mp4",
+    edakka: "https://www.w3schools.com/html/mov_bbb.mp4",
+    ghatam: "https://www.w3schools.com/html/mov_bbb.mp4",
+    kanjira: "https://www.w3schools.com/html/mov_bbb.mp4",
+    sarod: "https://www.w3schools.com/html/mov_bbb.mp4",
+    shehnai: "https://www.w3schools.com/html/mov_bbb.mp4",
+    mizhavu: "https://www.w3schools.com/html/mov_bbb.mp4",
+    "nagaland-drum": "https://www.w3schools.com/html/mov_bbb.mp4",
   };
 
-  // Video descriptions focused on playing technique
   const videoDescriptions = {
     djembe: "Learn the three fundamental djembe strokes — bass, tone, and slap — and how they create the heartbeat of West African rhythms.",
     kora: "Watch a griot demonstrate the 21-string kora, showing how melody, harmony, and rhythm are played simultaneously.",
@@ -92,6 +99,13 @@
     thavil: "Learn the thavil's powerful rhythms played with stick and hand in temple processions.",
     accordion: "See the accordion's bellows control and button technique in folk traditions.",
     harmonium: "Watch the harmonium's hand-pumped bellows and keyboard in devotional music.",
+    edakka: "Watch the edakka being played in Kerala temple rituals.",
+    ghatam: "See the clay pot ghatam being played in Carnatic music.",
+    kanjira: "Watch the kanjira frame drum adding sparkle to Carnatic percussion.",
+    sarod: "Learn the sarod's fretless fingerboard technique in Hindustani classical music.",
+    shehnai: "Watch the shehnai being played at Indian weddings and temple festivals.",
+    mizhavu: "See the mizhavu copper pot drum used in Kutiyattam Sanskrit theatre.",
+    "nagaland-drum": "Watch the Naga log drum being played in community celebrations.",
   };
 
   function escapeHtml(text) {
@@ -99,6 +113,22 @@
     const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    updateFavBadge();
+    renderFilterChips();
+    renderVideos();
   }
 
   function updateFavBadge() {
@@ -112,36 +142,28 @@
     }
   }
 
-  function isFavorite(id) {
-    return state.favorites.has(id);
-  }
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
 
-  function toggleFavorite(id, btn) {
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       btn.classList.remove("active");
       btn.textContent = "🤍";
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       btn.classList.add("active");
       btn.textContent = "❤️";
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
     renderVideos();
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  // ---------- Render ----------
   function renderVideos() {
     if (!els.videoGrid) return;
 
@@ -150,7 +172,7 @@
         inst.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.region.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
         inst.category.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-        inst.countries.some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
+        (inst.countries || []).some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase()));
 
       const matchesFilter =
         state.activeFilter === "all" || inst.category === state.activeFilter;
@@ -172,7 +194,7 @@
     els.videoGrid.innerHTML = "";
 
     filtered.forEach((inst) => {
-      const isFav = isFavorite(inst.id);
+      const isFav = state.favorites.has(inst.id);
       const videoUrl = videoData[inst.id] || "";
       const videoDesc = videoDescriptions[inst.id] || inst.description;
 
@@ -216,7 +238,6 @@
         </div>
       `;
 
-      // Video play overlay click
       const videoEl = card.querySelector(`#video-${inst.id}`);
       const playOverlay = card.querySelector(".video-play-overlay");
 
@@ -239,12 +260,10 @@
           }
         });
 
-        // Hide play overlay when video starts
         videoEl.addEventListener("play", () => {
           playOverlay.style.display = "none";
         });
 
-        // Show play overlay when video pauses/ends
         videoEl.addEventListener("pause", () => {
           playOverlay.style.display = "flex";
         });
@@ -254,7 +273,6 @@
         });
       }
 
-      // Favorite button
       const favBtn = card.querySelector(".video-fav");
       favBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -262,25 +280,16 @@
         toggleFavorite(inst.id, favBtn);
       });
 
-      // Populate collection dropdown
       const collectionSelect = card.querySelector(".collection-select");
-      if (collectionSelect) {
-        Object.keys(state.collections).forEach((collId) => {
-          const coll = state.collections[collId];
-          const option = document.createElement("option");
-          option.value = collId;
-          option.textContent = coll.name;
-          if (coll.instruments && coll.instruments.includes(inst.id)) {
-            option.disabled = true;
-            option.textContent = `✓ ${coll.name}`;
-          }
-          collectionSelect.appendChild(option);
-        });
+      if (collectionSelect && state.userId) {
+        populateCollectionDropdown(collectionSelect, inst.id);
         collectionSelect.addEventListener("change", (e) => {
           const collId = e.target.value;
           if (!collId) return;
-          addToCollection(collId, inst.id);
-          e.target.value = "";
+          db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+            e.target.value = "";
+            showToast("Added to collection!");
+          });
         });
       }
 
@@ -288,13 +297,25 @@
     });
   }
 
-  // ---------- Filter chips ----------
+  async function populateCollectionDropdown(select, instrumentId) {
+    if (!state.userId) return;
+    const collections = await db.getCollections(state.userId);
+    select.innerHTML = '<option value="">Add to collection</option>';
+    collections.forEach((coll) => {
+      const alreadyHas = (coll.instruments || []).includes(instrumentId);
+      const option = document.createElement("option");
+      option.value = coll.id;
+      option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+      if (alreadyHas) option.disabled = true;
+      select.appendChild(option);
+    });
+  }
+
   function renderFilterChips() {
     if (!els.filterChips) return;
-    const categories = [...new Set(INSTRUMENTS.map((i) => i.category))].sort();
+    const categories = [...new Set(state.instruments.map((i) => i.category))].sort();
     els.filterChips.innerHTML = "";
 
-    // All chip
     const allChip = document.createElement("button");
     allChip.className = `filter-chip ${state.activeFilter === "all" ? "active" : ""}`;
     allChip.textContent = "All Videos";
@@ -332,11 +353,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderFilterChips();
-    renderVideos();
+    init();
 
-    // Search
     if (els.videoSearch) {
       els.videoSearch.addEventListener("input", () => {
         state.searchQuery = els.videoSearch.value.trim();
@@ -344,7 +362,6 @@
       });
     }
 
-    // Clear filters
     if (els.clearFiltersBtn) {
       els.clearFiltersBtn.addEventListener("click", () => {
         state.searchQuery = "";

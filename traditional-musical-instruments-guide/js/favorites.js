@@ -1,9 +1,13 @@
-// Traditional Musical Instruments Guide — Favorites Page Logic
+// Traditional Musical Instruments Guide — Favorites Page Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    favorites: new Set(),
+    userId: null,
+    instruments: [],
   };
 
   const els = {
@@ -21,6 +25,21 @@
     return div.innerHTML;
   }
 
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    updateFavBadge();
+    renderFavorites();
+  }
+
   function updateFavBadge() {
     const count = state.favorites.size;
     if (els.favCount) {
@@ -28,7 +47,6 @@
       els.favCount.style.display = count > 0 ? "block" : "none";
     }
     if (els.favBtn) {
-      favBtnHeart(els.favBtn, count > 0);
       els.favBtn.setAttribute("aria-label", `View favorites (${count})`);
       els.favBtn.setAttribute("title", `View favorites (${count})`);
     }
@@ -37,38 +55,34 @@
     }
   }
 
-  function favBtnHeart(btn, isFav) {
-    if (!btn) return;
-    const heart = btn.querySelector(".fav-icon");
-    if (heart) {
-      heart.textContent = isFav ? "❤️" : "🤍";
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
     }
-  }
 
-  function isFavorite(id) {
-    return state.favorites.has(id);
-  }
-
-  function toggleFavorite(id, btn) {
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       if (btn) {
+        btn.classList.remove("active");
         btn.textContent = "🤍";
-        btn.classList.remove("removing");
       }
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       if (btn) {
+        btn.classList.add("active");
         btn.textContent = "❤️";
-        btn.classList.remove("removing");
       }
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
     renderFavorites();
   }
 
-  function removeFavorite(id, btn) {
+  async function removeFromCollection(id, btn) {
+    if (!state.userId) return;
     if (btn) {
       btn.classList.add("removing");
       btn.style.transform = "scale(0)";
@@ -81,9 +95,9 @@
     }, 200);
   }
 
-  function renderFavorites() {
+  async function renderFavorites() {
     if (!els.favoritesGrid) return;
-    const favInstruments = INSTRUMENTS.filter((i) => state.favorites.has(i.id));
+    const favInstruments = state.instruments.filter((i) => state.favorites.has(i.id));
 
     if (favInstruments.length === 0) {
       els.favoritesGrid.style.display = "none";
@@ -123,7 +137,7 @@
       unfavBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         e.preventDefault();
-        removeFavorite(inst.id, unfavBtn);
+        toggleFavorite(inst.id, unfavBtn);
       });
 
       els.favoritesGrid.appendChild(card);
@@ -132,8 +146,5 @@
     updateFavBadge();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderFavorites();
-  });
+  document.addEventListener("DOMContentLoaded", init);
 })();

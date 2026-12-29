@@ -1,10 +1,11 @@
 // Traditional Musical Instruments Guide — Registration Validation
 
 (function () {
+  const dbAuth = window.dbAuth;
+
   const form = document.getElementById("register-form");
   const successMessage = document.getElementById("success-message");
 
-  // Form fields
   const fields = {
     name: document.getElementById("name"),
     email: document.getElementById("email"),
@@ -12,7 +13,6 @@
     confirmPassword: document.getElementById("confirm-password"),
   };
 
-  // Error message elements
   const errors = {
     name: document.getElementById("name-error"),
     email: document.getElementById("email-error"),
@@ -20,12 +20,10 @@
     confirmPassword: document.getElementById("confirm-password-error"),
   };
 
-  // Password requirement indicators
   const reqLength = document.getElementById("req-length");
   const reqUppercase = document.getElementById("req-uppercase");
   const reqNumber = document.getElementById("req-number");
 
-  // Validation state
   const state = {
     name: false,
     email: false,
@@ -33,12 +31,10 @@
     confirmPassword: false,
   };
 
-  // ---------- Helpers ----------
   function showError(field, show) {
     const input = fields[field];
     const errorEl = errors[field];
     if (!input || !errorEl) return;
-
     if (show) {
       input.classList.add("error");
       errorEl.classList.add("visible");
@@ -48,11 +44,11 @@
       errorEl.classList.remove("visible");
       state[field] = true;
     }
+    updateSubmitButton();
   }
 
   function isValidEmail(email) {
-    // Basic email regex
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
   function checkPasswordRequirements(password) {
@@ -80,41 +76,24 @@
 
   function updateSubmitButton() {
     const btn = document.getElementById("register-btn");
-    const allValid =
-      state.name && state.email && state.password && state.confirmPassword;
+    const allValid = state.name && state.email && state.password && state.confirmPassword;
     btn.disabled = !allValid;
   }
 
-  // ---------- Field Validators ----------
   function validateName() {
     const value = fields.name.value.trim();
-    if (value.length < 2) {
-      showError("name", true);
-    } else {
-      showError("name", false);
-    }
-    updateSubmitButton();
+    showError("name", value.length < 2);
   }
 
   function validateEmail() {
     const value = fields.email.value.trim();
-    if (!isValidEmail(value)) {
-      showError("email", true);
-    } else {
-      showError("email", false);
-    }
-    updateSubmitButton();
+    showError("email", !isValidEmail(value));
   }
 
   function validatePassword() {
     const value = fields.password.value;
     const reqOk = checkPasswordRequirements(value);
-    if (!reqOk) {
-      showError("password", true);
-    } else {
-      showError("password", false);
-    }
-    // Re-validate confirm password since it depends on password
+    showError("password", !reqOk);
     validateConfirmPassword();
     updateSubmitButton();
   }
@@ -123,7 +102,6 @@
     const password = fields.password.value;
     const confirm = fields.confirmPassword.value;
     if (confirm.length === 0) {
-      // Don't show error if empty, just mark invalid state
       showError("confirmPassword", true);
     } else if (password !== confirm) {
       showError("confirmPassword", true);
@@ -133,16 +111,12 @@
     updateSubmitButton();
   }
 
-  // ---------- Event Listeners ----------
   fields.name.addEventListener("input", validateName);
   fields.name.addEventListener("blur", validateName);
-
   fields.email.addEventListener("input", validateEmail);
   fields.email.addEventListener("blur", validateEmail);
-
   fields.password.addEventListener("input", validatePassword);
   fields.password.addEventListener("blur", validatePassword);
-
   fields.confirmPassword.addEventListener("input", validateConfirmPassword);
   fields.confirmPassword.addEventListener("blur", validateConfirmPassword);
 
@@ -150,7 +124,6 @@
   document.getElementById("toggle-password").addEventListener("click", function () {
     togglePasswordVisibility(fields.password, this);
   });
-
   document.getElementById("toggle-confirm-password").addEventListener("click", function () {
     togglePasswordVisibility(fields.confirmPassword, this);
   });
@@ -162,35 +135,34 @@
     btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
   }
 
-  // ---------- Form Submit ----------
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    // Run all validations one final time
     validateName();
     validateEmail();
     validatePassword();
     validateConfirmPassword();
 
-    if (
-      state.name &&
-      state.email &&
-      state.password &&
-      state.confirmPassword
-    ) {
-      // Simulate successful registration
+    if (state.name && state.email && state.password && state.confirmPassword) {
       const btn = document.getElementById("register-btn");
       const originalText = btn.textContent;
       btn.textContent = "Creating account…";
       btn.disabled = true;
 
-      setTimeout(function () {
+      try {
+        await dbAuth.register({
+          name: fields.name.value.trim(),
+          email: fields.email.value.trim(),
+          password: fields.password.value,
+        });
         form.style.display = "none";
         successMessage.classList.add("visible");
-      }, 800);
+      } catch (err) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+        alert(err.message);
+      }
     }
   });
 
-  // Initialize button state
   updateSubmitButton();
 })();

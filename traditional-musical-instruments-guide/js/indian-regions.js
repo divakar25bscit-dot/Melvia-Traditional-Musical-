@@ -1,54 +1,31 @@
-// Traditional Musical Instruments Guide — Indian Regional Exploration Logic
+// Traditional Musical Instruments Guide — Indian Regional Exploration Logic (Database-backed)
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
-  const STATES = window.STATES || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    instruments: [],
+    favorites: new Set(),
+    userId: null,
   };
 
   const els = {
     stateCardsGrid: document.getElementById("state-cards-grid"),
-    instrumentsGrid: document.getElementById("instruments-grid"),
+    indianGrid: document.getElementById("indian-grid"),
     favBtn: document.getElementById("fav-btn"),
     favCount: document.getElementById("fav-count"),
   };
 
-  // State information
   const stateInfo = {
-    "Tamil Nadu": {
-      icon: "🎼",
-      description:
-        "The heartland of Carnatic classical music, Tamil Nadu is home to the veena, mridangam, nadaswaram, thavil, ghatam, and kanjira — instruments that define South Indian rhythm and melody.",
-    },
-    Kerala: {
-      icon: "🌴",
-      description:
-        "Known for its vibrant temple festival music, Kerala features the powerful chenda, edakka, and mizhavu — instruments central to Theyyam, Kathakali, and Kutiyattam traditions.",
-    },
-    Karnataka: {
-      icon: "🏛️",
-      description:
-        "A cradle of Carnatic music and Haridasa tradition, Karnataka has nurtured veena mastery and devotional song traditions that span centuries.",
-    },
-    "Andhra Pradesh": {
-      icon: "🎻",
-      description:
-        "Andhra Pradesh contributes to Carnatic music with the nadaswaram and thavil in temple rituals, alongside a rich folk music heritage.",
-    },
-    "Uttar Pradesh": {
-      icon: "🕌",
-      description:
-        "The cradle of Hindustani classical music, Uttar Pradesh is home to the tabla, sitar, sarod, shehnai, bansuri, and harmonium — instruments of North Indian raga tradition.",
-    },
-    Nagaland: {
-      icon: "🏔️",
-      description:
-        "In Northeast India, Nagaland's Naga log drum and other indigenous instruments reflect the region's tribal heritage, community gatherings, and forest-based culture.",
-    },
+    "Tamil Nadu": { icon: "🎼", description: "The heartland of Carnatic classical music, Tamil Nadu is home to the veena, mridangam, nadaswaram, thavil, ghatam, and kanjira — instruments that define South Indian rhythm and melody." },
+    Kerala: { icon: "🌴", description: "Known for its vibrant temple festival music, Kerala features the powerful chenda, edakka, and mizhavu — instruments central to Theyyam, Kathakali, and Kutiyattam traditions." },
+    Karnataka: { icon: "🏛️", description: "A cradle of Carnatic music and Haridasa tradition, Karnataka has nurtured veena mastery and devotional song traditions that span centuries." },
+    "Andhra Pradesh": { icon: "🎻", description: "Andhra Pradesh contributes to Carnatic music with the nadaswaram and thavil in temple rituals, alongside a rich folk music heritage." },
+    "Uttar Pradesh": { icon: "🕌", description: "The cradle of Hindustani classical music, Uttar Pradesh is home to the tabla, sitar, sarod, shehnai, bansuri, and harmonium — instruments of North Indian raga tradition." },
+    Nagaland: { icon: "🏔️", description: "In Northeast India, Nagaland's Naga log drum and other indigenous instruments reflect the region's tribal heritage, community gatherings, and forest-based culture." },
   };
 
-  // State colors for visual variety
   const stateColors = {
     "Tamil Nadu": ["#ef4444", "#f59e0b"],
     Kerala: ["#10b981", "#0ea5e9"],
@@ -65,6 +42,33 @@
     return div.innerHTML;
   }
 
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    updateFavBadge();
+    renderStateCards();
+    renderInstruments();
+
+    const selectedState = localStorage.getItem("tmi_selected_state");
+    if (selectedState) {
+      localStorage.removeItem("tmi_selected_state");
+      renderInstruments(selectedState);
+      setTimeout(() => {
+        document.getElementById("instruments-grid")?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } else {
+      renderInstruments();
+    }
+  }
+
   function updateFavBadge() {
     const count = state.favorites.size;
     if (els.favCount) {
@@ -76,50 +80,40 @@
     }
   }
 
-  function isFavorite(id) {
-    return state.favorites.has(id);
-  }
+  async function toggleFavorite(id, btn) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
 
-  function toggleFavorite(id, btn) {
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
       btn.classList.remove("active");
       btn.textContent = "🤍";
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
       btn.classList.add("active");
       btn.textContent = "❤️";
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
+    renderInstruments();
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  // Get instruments by state
   function getInstrumentsByState(stateName) {
-    return INSTRUMENTS.filter((i) => i.state === stateName);
+    return state.instruments.filter((i) => i.state === stateName);
   }
 
-  // Render state cards
   function renderStateCards() {
     if (!els.stateCardsGrid) return;
+    const states = [...new Set(state.instruments.filter((i) => i.state).map((i) => i.state))].sort();
     els.stateCardsGrid.innerHTML = "";
 
-    STATES.forEach((stateName) => {
+    states.forEach((stateName) => {
       const instruments = getInstrumentsByState(stateName);
-      const info = stateInfo[stateName] || {
-        icon: "🎵",
-        description: `Traditional instruments from ${stateName}.`,
-      };
+      const info = stateInfo[stateName] || { icon: "🎵", description: `Traditional instruments from ${stateName}.` };
       const colors = stateColors[stateName] || ["#6b7280", "#f59e0b"];
 
       const card = document.createElement("a");
@@ -144,12 +138,10 @@
 
       card.addEventListener("click", (e) => {
         e.preventDefault();
-        // Scroll to instruments section and highlight this state's instruments
         const instrumentsSection = document.getElementById("instruments-grid");
         if (instrumentsSection) {
           instrumentsSection.scrollIntoView({ behavior: "smooth" });
         }
-        // Store selected state to highlight
         localStorage.setItem("tmi_selected_state", stateName);
         renderInstruments(stateName);
       });
@@ -158,18 +150,17 @@
     });
   }
 
-  // Render instruments grid
   function renderInstruments(filterState = null) {
-    if (!els.instrumentsGrid) return;
+    if (!els.indianGrid) return;
 
     const instruments = filterState
-      ? INSTRUMENTS.filter((i) => i.state === filterState)
-      : INSTRUMENTS.filter((i) => i.state);
+      ? state.instruments.filter((i) => i.state === filterState)
+      : state.instruments.filter((i) => i.state);
 
-    els.instrumentsGrid.innerHTML = "";
+    els.indianGrid.innerHTML = "";
 
     if (instruments.length === 0) {
-      els.instrumentsGrid.innerHTML = `
+      els.indianGrid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--color-text-muted);">
           <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
           <h3 style="margin: 0 0 0.5rem; color: var(--color-text);">No instruments found</h3>
@@ -180,12 +171,12 @@
     }
 
     instruments.forEach((inst) => {
-      const isFav = isFavorite(inst.id);
+      const isFav = state.favorites.has(inst.id);
 
       const item = document.createElement("a");
       item.className = "instrument-card";
       item.href = `instrument-detail.html?id=${inst.id}`;
-      item.setAttribute("aria-label", `View details for ${inst.name}`);
+      item.setAttribute("aria-label", `${inst.name} — Traditional Indian instrument`);
 
       item.innerHTML = `
         <div class="instrument-visual">
@@ -216,47 +207,72 @@
         toggleFavorite(inst.id, favBtn);
       });
 
-      // Populate collection dropdown
       const collectionSelect = item.querySelector(".collection-select");
-      if (collectionSelect) {
-        Object.keys(state.collections).forEach((collId) => {
-          const coll = state.collections[collId];
-          const option = document.createElement("option");
-          option.value = collId;
-          option.textContent = coll.name;
-          if (coll.instruments && coll.instruments.includes(inst.id)) {
-            option.disabled = true;
-            option.textContent = `✓ ${coll.name}`;
-          }
-          collectionSelect.appendChild(option);
-        });
+      if (collectionSelect && state.userId) {
+        populateCollectionDropdown(collectionSelect, inst.id);
         collectionSelect.addEventListener("change", (e) => {
           const collId = e.target.value;
           if (!collId) return;
-          addToCollection(collId, inst.id);
-          e.target.value = "";
+          db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+            e.target.value = "";
+            showToast("Added to collection!");
+          });
         });
       }
 
-      els.instrumentsGrid.appendChild(item);
+      els.indianGrid.appendChild(item);
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    updateFavBadge();
-    renderStateCards();
+  async function populateCollectionDropdown(select, instrumentId) {
+    if (!state.userId) return;
+    const collections = await db.getCollections(state.userId);
+    select.innerHTML = '<option value="">Add to collection</option>';
+    collections.forEach((coll) => {
+      const alreadyHas = (coll.instruments || []).includes(instrumentId);
+      const option = document.createElement("option");
+      option.value = coll.id;
+      option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+      if (alreadyHas) option.disabled = true;
+      select.appendChild(option);
+    });
+  }
 
-    // Check for pre-selected state
-    const selectedState = localStorage.getItem("tmi_selected_state");
-    if (selectedState) {
-      localStorage.removeItem("tmi_selected_state");
-      renderInstruments(selectedState);
-      // Scroll to instruments section
-      setTimeout(() => {
-        document.getElementById("instruments-grid")?.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    } else {
-      renderInstruments();
-    }
-  });
+  function showToast(message) {
+    const existing = document.querySelector(".toast");
+    if (existing) existing.remove();
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--color-text);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-xl);
+      font-size: 0.9rem;
+      box-shadow: var(--color-shadow);
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+      max-width: 80%;
+      text-align: center;
+    `;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.transform = "translateX(-50%) translateY(0)";
+      toast.style.opacity = "1";
+    });
+    setTimeout(() => {
+      toast.style.transform = "translateX(-50%) translateY(100px)";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
 })();

@@ -1,12 +1,15 @@
 // Traditional Musical Instruments Guide — Instrument Detail Page Logic
 
 (function () {
-  const INSTRUMENTS = window.INSTRUMENTS || [];
+  const db = window.db;
+  const dbAuth = window.dbAuth;
+
   const state = {
-    favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+    favorites: new Set(),
+    userId: null,
+    instruments: [],
   };
 
-  // ---------- Elements ----------
   const els = {
     pageTitle: document.getElementById("page-title"),
     detailName: document.getElementById("detail-name"),
@@ -30,17 +33,46 @@
     relatedGrid: document.getElementById("related-grid"),
   };
 
-  // ---------- Helpers ----------
-  function getUrlParam(name) {
-    const params = new URLSearchParams(window.location.search);
-    return params.get(name);
-  }
-
   function escapeHtml(text) {
     if (!text) return "";
     const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  async function init() {
+    const user = dbAuth.getCurrentUser();
+    state.userId = user ? user.id : null;
+
+    state.instruments = await db.getInstruments();
+
+    if (state.userId) {
+      const userFavorites = await db.getFavorites(state.userId);
+      state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+    }
+
+    const id = getUrlParam("id");
+    if (!id) {
+      document.title = "Instrument Not Found | Traditional Musical Instruments Guide";
+      if (els.pageTitle) els.pageTitle.textContent = "Instrument Not Found";
+      return;
+    }
+
+    const inst = state.instruments.find((i) => i.id === id);
+    renderInstrument(inst);
+
+    els.detailFavBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFavorite(id);
+    });
+
+    updateFavBadge();
+  }
+
+  function getUrlParam(name) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name);
   }
 
   function updateFavBadge() {
@@ -54,27 +86,30 @@
     }
   }
 
-  function isFavorite(id) {
-    return state.favorites.has(id);
-  }
+  async function toggleFavorite(id) {
+    if (!state.userId) {
+      alert("Please log in to save favorites");
+      window.location.href = "login.html";
+      return;
+    }
 
-  function toggleFavorite(id) {
     if (state.favorites.has(id)) {
+      await db.removeFavorite(state.userId, id);
       state.favorites.delete(id);
     } else {
+      await db.addFavorite(state.userId, id);
       state.favorites.add(id);
     }
-    localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
-    updateFavBadge();
     renderFavoriteButton();
+    updateFavBadge();
   }
 
   function renderFavoriteButton() {
     const id = getUrlParam("id");
     if (!id) return;
-    const inst = INSTRUMENTS.find((i) => i.id === id);
+    const inst = state.instruments.find((i) => i.id === id);
     if (!inst) return;
-    if (isFavorite(inst.id)) {
+    if (state.favorites.has(inst.id)) {
       els.detailFavBtn.textContent = "❤️";
       els.detailFavBtn.classList.add("active");
       els.detailFavBtn.setAttribute("aria-label", "Remove from favorites");
@@ -87,17 +122,6 @@
     }
   }
 
-  function addToCollection(collectionId, instrumentId) {
-    const coll = state.collections[collectionId];
-    if (!coll) return;
-    if (!coll.instruments) coll.instruments = [];
-    if (!coll.instruments.includes(instrumentId)) {
-      coll.instruments.push(instrumentId);
-      localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-    }
-  }
-
-  // ---------- Materials ----------
   const instrumentMaterials = {
     djembe: "Hardwood body (single piece), goatskin or cowhide drumhead, rope or nylon tuning cords.",
     kora: "Large calabash gourd resonator, cowhide cover, hardwood neck, 21 nylon or fishing-line strings.",
@@ -127,26 +151,29 @@
     thavil: "Jackwood barrel body, animal skin heads, leather straps.",
     accordion: "Wooden or plastic bellows, reed blocks (brass or steel reeds), piano or button keys, bass buttons, leather or synthetic straps.",
     harmonium: "Wooden case and frame, brass reeds, hand-pumped bellows, keyboard keys, wooden stops.",
+    edakka: "Wooden body, animal skin head, single curved stick.",
+    ghatam: "Clay pot, played with hands and fingers.",
+    kanjira: "Wooden frame, animal skin head, metal jingles.",
+    sarod: "Wooden body, metal fingerboard, metal strings.",
+    shehnai: "Wooden body, double reed, metal bell.",
+    mizhavu: "Copper pot, animal skin head.",
+    "nagaland-drum": "Hollowed log, slit openings, wooden mallets.",
   };
 
   function getMaterials(inst) {
     return instrumentMaterials[inst.id] || "Traditional materials specific to this instrument's cultural origin.";
   }
 
-  // ---------- Render ----------
-  function renderInstrument(inst) {
+  async function renderInstrument(inst) {
     if (!inst) {
-      // Not found
       document.title = "Instrument Not Found | Traditional Musical Instruments Guide";
       if (els.pageTitle) els.pageTitle.textContent = "Instrument Not Found";
       return;
     }
 
-    // Page title
     document.title = `${inst.name} | Traditional Musical Instruments Guide`;
     if (els.pageTitle) els.pageTitle.textContent = `${inst.name} | Traditional Musical Instruments Guide`;
 
-    // Header
     els.detailName.textContent = inst.name;
     els.detailNameHero.textContent = inst.name;
     els.detailRegion.textContent = inst.region;
@@ -156,14 +183,12 @@
     els.detailIcon.textContent = inst.imageEmoji || "🎵";
     els.detailDescription.textContent = inst.description;
 
-    // Detail sections
-    els.detailOrigin.textContent = `${inst.region} — ${inst.countries.join(", ")}`;
+    els.detailOrigin.textContent = `${inst.region} — ${(inst.countries || []).join(", ")}`;
     els.detailHistory.textContent = inst.history;
     els.detailMaterials.textContent = getMaterials(inst);
     els.detailHowPlayed.textContent = inst.howPlayed;
     els.detailCultural.textContent = inst.culturalSignificance;
 
-    // Audio
     if (inst.audioSample) {
       els.audioSection.style.display = "block";
       els.detailAudio.src = inst.audioSample;
@@ -171,19 +196,13 @@
       els.audioSection.style.display = "none";
     }
 
-    // Favorite button
     renderFavoriteButton();
 
-    // Related instruments (same category, excluding current)
-    const related = INSTRUMENTS.filter(
-      (i) => i.category === inst.category && i.id !== inst.id
-    ).slice(0, 4);
+    const related = state.instruments.filter((i) => i.category === inst.category && i.id !== inst.id).slice(0, 4);
 
     els.relatedGrid.innerHTML = "";
     if (related.length === 0) {
-      els.relatedGrid.innerHTML = `
-        <p style="color:var(--color-text-muted); text-align:center;">No related instruments found.</p>
-      `;
+      els.relatedGrid.innerHTML = `<p style="color:var(--color-text-muted); text-align:center;">No related instruments found.</p>`;
     } else {
       related.forEach((inst2) => {
         const card = document.createElement("a");
@@ -199,49 +218,5 @@
     }
   }
 
-  // ---------- Init ----------
-  document.addEventListener("DOMContentLoaded", () => {
-    const id = getUrlParam("id");
-    if (!id) {
-      // No ID — show not found
-      document.title = "Instrument Not Found | Traditional Musical Instruments Guide";
-      if (els.pageTitle) els.pageTitle.textContent = "Instrument Not Found";
-      return;
-    }
-
-    const inst = INSTRUMENTS.find((i) => i.id === id);
-    renderInstrument(inst);
-
-    // Set up collection dropdown
-    const collectionSelect = document.querySelector(".collection-select");
-    if (collectionSelect) {
-      collectionSelect.setAttribute("data-inst-id", id);
-      Object.keys(state.collections).forEach((collId) => {
-        const coll = state.collections[collId];
-        const option = document.createElement("option");
-        option.value = collId;
-        option.textContent = coll.name;
-        if (coll.instruments && coll.instruments.includes(id)) {
-          option.disabled = true;
-          option.textContent = `✓ ${coll.name}`;
-        }
-        collectionSelect.appendChild(option);
-      });
-      collectionSelect.addEventListener("change", (e) => {
-        const collId = e.target.value;
-        if (!collId) return;
-        addToCollection(collId, id);
-        e.target.value = "";
-      });
-    }
-
-    // Favorite button click
-    els.detailFavBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleFavorite(id);
-    });
-
-    updateFavBadge();
-  });
+  document.addEventListener("DOMContentLoaded", init);
 })();

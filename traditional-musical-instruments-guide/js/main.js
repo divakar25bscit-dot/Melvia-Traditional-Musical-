@@ -1,20 +1,23 @@
 // Traditional Musical Instruments Guide — Application Logic
-// Globals provided by instruments.js
-const { INSTRUMENTS, REGIONS, CATEGORIES } = window;
+// Uses Database layer for all data operations
 
-// Derived filter sets
-const COUNTRIES = [...new Set(INSTRUMENTS.flatMap((i) => i.countries))].sort();
-const FAMILIES = [...new Set(INSTRUMENTS.map((i) => i.family))].sort();
+const db = window.db;
+const dbAuth = window.dbAuth;
+
+// Derived filter sets (computed from instruments)
+let COUNTRIES = [];
+let FAMILIES = [];
 
 // ---------- State ----------
 const state = {
-  instruments: INSTRUMENTS,
+  instruments: [],
   searchQuery: "",
   regionFilter: "all",
   categoryFilter: "all",
   countryFilter: "all",
   familyFilter: "all",
-  favorites: new Set(JSON.parse(localStorage.getItem("tmi_favorites") || "[]")),
+  favorites: new Set(),
+  userId: null,
 };
 
 // ---------- DOM Elements ----------
@@ -52,8 +55,87 @@ const els = {
   year: document.getElementById("year"),
 };
 
+// ---------- Helpers ----------
+function escapeHtml(text) {
+  if (!text) return "";
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function recordRecentlyViewed(id) {
+  if (!id) return;
+  try {
+    const arr = JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]");
+    const filtered = arr.filter((itemId) => itemId !== id);
+    filtered.unshift(id);
+    localStorage.setItem("tmi_recently_viewed", JSON.stringify(filtered.slice(0, 10)));
+  } catch (e) {
+    console.warn("Failed to record recently viewed:", e);
+  }
+}
+
+function showToast(message) {
+  const existing = document.querySelector(".toast");
+  if (existing) existing.remove();
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  toast.style.cssText = `
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--color-text);
+    color: #fff;
+    padding: 0.85rem 1.25rem;
+    border-radius: var(--radius-xl);
+    font-size: 0.9rem;
+    box-shadow: var(--color-shadow);
+    z-index: 200;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+    max-width: 80%;
+    text-align: center;
+  `;
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.style.transform = "translateX(-50%) translateY(0)";
+    toast.style.opacity = "1";
+  });
+
+  setTimeout(() => {
+    toast.style.transform = "translateX(-50%) translateY(100px)";
+    toast.style.opacity = "0";
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
 // ---------- Init ----------
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Initialize auth
+  await dbAuth.init();
+
+  // Set user ID from auth state
+  const user = dbAuth.getCurrentUser();
+  state.userId = user ? user.id : null;
+
+  // Load instruments from database
+  state.instruments = await db.getInstruments();
+
+  // Compute derived filter sets
+  COUNTRIES = [...new Set(state.instruments.flatMap((i) => i.countries))].sort();
+  FAMILIES = [...new Set(state.instruments.map((i) => i.family))].sort();
+
+  // Load user favorites from database
+  if (state.userId) {
+    const userFavorites = await db.getFavorites(state.userId);
+    state.favorites = new Set(userFavorites.map((f) => f.instrumentId));
+  }
+
   initStats();
   initFilters();
   renderRegions();
@@ -62,11 +144,10 @@ document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
   updateFavBadge();
 
-  // Open modal for instrument redirected from another page (e.g., Indian instruments)
+  // Open modal for instrument redirected from another page
   const viewId = localStorage.getItem("tmi_view_instrument");
   if (viewId) {
     localStorage.removeItem("tmi_view_instrument");
-    // Small delay to ensure page has scrolled to #browse
     setTimeout(() => {
       openModal(viewId);
     }, 100);
@@ -75,9 +156,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ---------- Stats ----------
 function initStats() {
-  const regionCount = REGIONS.length;
-  const categoryCount = CATEGORIES.length;
-  const instrumentCount = INSTRUMENTS.length;
+  const regionCount = [...new Set(state.instruments.map((i) => i.region))].length;
+  const categoryCount = [...new Set(state.instruments.map((i) => i.category))].length;
+  const instrumentCount = state.instruments.length;
 
   animateValue(els.statInstruments, 0, instrumentCount, 900);
   animateValue(els.statRegions, 0, regionCount, 900);
@@ -104,7 +185,9 @@ function animateValue(el, start, end, duration) {
 // ---------- Filters ----------
 function initFilters() {
   // Region options
-  REGIONS.forEach((region) => {
+  const regions = [...new Set(state.instruments.map((i) => i.region))].sort();
+  els.regionFilter.innerHTML = '<option value="all">All Regions</option>';
+  regions.forEach((region) => {
     const opt = document.createElement("option");
     opt.value = region;
     opt.textContent = region;
@@ -112,7 +195,9 @@ function initFilters() {
   });
 
   // Category options
-  CATEGORIES.forEach((category) => {
+  const categories = [...new Set(state.instruments.map((i) => i.category))].sort();
+  els.categoryFilter.innerHTML = '<option value="all">All Types</option>';
+  categories.forEach((category) => {
     const opt = document.createElement("option");
     opt.value = category;
     opt.textContent = category;
@@ -120,6 +205,7 @@ function initFilters() {
   });
 
   // Country options
+  els.countryFilter.innerHTML = '<option value="all">All Countries</option>';
   COUNTRIES.forEach((country) => {
     const opt = document.createElement("option");
     opt.value = country;
@@ -128,6 +214,7 @@ function initFilters() {
   });
 
   // Family options
+  els.familyFilter.innerHTML = '<option value="all">All Families</option>';
   FAMILIES.forEach((family) => {
     const opt = document.createElement("option");
     opt.value = family;
@@ -137,21 +224,18 @@ function initFilters() {
 }
 
 function getFilteredInstruments() {
-  return INSTRUMENTS.filter((inst) => {
+  return state.instruments.filter((inst) => {
     const matchesSearch =
       inst.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
       inst.region.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
       inst.category.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-      inst.countries.some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase())) ||
+      (inst.countries || []).some((c) => c.toLowerCase().includes(state.searchQuery.toLowerCase())) ||
       inst.description.toLowerCase().includes(state.searchQuery.toLowerCase());
 
     const matchesRegion = state.regionFilter === "all" || inst.region === state.regionFilter;
-    const matchesCategory =
-      state.categoryFilter === "all" || inst.category === state.categoryFilter;
-    const matchesCountry =
-      state.countryFilter === "all" || inst.countries.includes(state.countryFilter);
-    const matchesFamily =
-      state.familyFilter === "all" || inst.family === state.familyFilter;
+    const matchesCategory = state.categoryFilter === "all" || inst.category === state.categoryFilter;
+    const matchesCountry = state.countryFilter === "all" || (inst.countries || []).includes(state.countryFilter);
+    const matchesFamily = state.familyFilter === "all" || inst.family === state.familyFilter;
 
     return matchesSearch && matchesRegion && matchesCategory && matchesCountry && matchesFamily;
   });
@@ -194,7 +278,7 @@ function renderInstruments() {
               <option value="">Add to collection</option>
             </select>
           </div>
-          <button class="card-fav ${state.favorites.has(inst.id) ? "active" : ""}" aria-label="Toggle favorite for ${inst.name}" title="Add to favorites">
+          <button class="card-fav ${state.favorites.has(inst.id) ? "active" : ""}" aria-label="Toggle favorite for ${inst.name}" title="Toggle favorite">
             ${state.favorites.has(inst.id) ? "❤️" : "🤍"}
           </button>
         </div>
@@ -204,6 +288,7 @@ function renderInstruments() {
     // Click card to open details page
     card.addEventListener("click", (e) => {
       if (e.target.closest(".card-fav")) return;
+      if (e.target.closest(".card-add-collection")) return;
       recordRecentlyViewed(inst.id);
       window.location.href = `instrument-detail.html?id=${inst.id}`;
     });
@@ -215,36 +300,42 @@ function renderInstruments() {
       toggleFavorite(inst.id);
     });
 
-    els.instrumentsGrid.appendChild(card);
-
-    // Populate collection dropdown
+    // Collection dropdown
     const collectionSelect = card.querySelector(".collection-select");
-    if (collectionSelect) {
-      Object.keys(state.collections).forEach((collId) => {
-        const coll = state.collections[collId];
-        const option = document.createElement("option");
-        option.value = collId;
-        option.textContent = coll.name;
-        if (coll.instruments && coll.instruments.includes(inst.id)) {
-          option.disabled = true;
-          option.textContent = `✓ ${coll.name}`;
-        }
-        collectionSelect.appendChild(option);
-      });
+    if (collectionSelect && state.userId) {
+      populateCollectionDropdown(collectionSelect, inst.id);
       collectionSelect.addEventListener("change", (e) => {
         const collId = e.target.value;
         if (!collId) return;
-        addToCollection(collId, inst.id);
-        e.target.value = "";
+        db.addInstrumentToCollection(state.userId, collId, inst.id).then(() => {
+          e.target.value = "";
+          showToast("Added to collection!");
+        });
       });
-    });
+    }
+
+    els.instrumentsGrid.appendChild(card);
+  });
+}
+
+async function populateCollectionDropdown(select, instrumentId) {
+  if (!state.userId) return;
+  const collections = await db.getCollections(state.userId);
+  select.innerHTML = '<option value="">Add to collection</option>';
+  collections.forEach((coll) => {
+    const alreadyHas = (coll.instruments || []).includes(instrumentId);
+    const option = document.createElement("option");
+    option.value = coll.id;
+    option.textContent = alreadyHas ? `✓ ${coll.name}` : coll.name;
+    if (alreadyHas) option.disabled = true;
+    select.appendChild(option);
   });
 }
 
 // ---------- Render Regions ----------
 function renderRegions() {
   const regionCounts = {};
-  INSTRUMENTS.forEach((i) => {
+  state.instruments.forEach((i) => {
     regionCounts[i.region] = (regionCounts[i.region] || 0) + 1;
   });
 
@@ -264,7 +355,8 @@ function renderRegions() {
   };
 
   els.regionsGrid.innerHTML = "";
-  REGIONS.forEach((region) => {
+  const regions = [...new Set(state.instruments.map((i) => i.region))].sort();
+  regions.forEach((region) => {
     const card = document.createElement("article");
     card.className = "region-card";
     card.setAttribute("role", "button");
@@ -280,7 +372,6 @@ function renderRegions() {
       els.regionFilter.value = region;
       state.regionFilter = region;
       renderInstruments();
-      // Scroll to instruments section
       document.getElementById("browse").scrollIntoView({ behavior: "smooth" });
     };
     card.addEventListener("click", onSelect);
@@ -296,7 +387,7 @@ function renderRegions() {
 
 // ---------- Modal ----------
 function openModal(id) {
-  const inst = INSTRUMENTS.find((i) => i.id === id);
+  const inst = state.instruments.find((i) => i.id === id);
   if (!inst) return;
 
   const isFav = state.favorites.has(id);
@@ -331,7 +422,7 @@ function openModal(id) {
       </div>
       <div class="detail-item">
         <span class="detail-label">Countries</span>
-        <span class="detail-value">${inst.countries.join(", ")}</span>
+        <span class="detail-value">${(inst.countries || []).join(", ")}</span>
       </div>
     </div>
 
@@ -347,6 +438,11 @@ function openModal(id) {
     <div class="modal-actions" style="margin-top:2rem;">
       <button class="btn btn-outline" onclick="closeModal()">Close</button>
       <button class="btn btn-primary" onclick="playAudio('${escapeHtml(inst.audioSample)}', '${escapeHtml(inst.name)}')" ${inst.audioSample ? "" : "disabled"}>🔊 Listen to Sample</button>
+      <div class="card-add-collection" style="margin-left:1rem;">
+        <select class="collection-select" data-inst-id="${inst.id}">
+          <option value="">Add to collection</option>
+        </select>
+      </div>
     </div>
   `;
 
@@ -356,10 +452,9 @@ function openModal(id) {
     modalFav.addEventListener("click", (e) => {
       e.stopPropagation();
       toggleFavorite(id);
-      // Refresh the modal's favorite star state
       const isNowFav = state.favorites.has(id);
       modalFav.classList.toggle("active", isNowFav);
-      modalFav.textContent = isNowFav ? "★" : "☆";
+      modalFav.textContent = isNowFav ? "❤️" : "🤍";
       modalFav.setAttribute("aria-label", isNowFav ? "Remove from favorites" : "Add to favorites");
       modalFav.setAttribute("title", isNowFav ? "Remove from favorites" : "Add to favorites");
       updateFavBadge();
@@ -367,14 +462,24 @@ function openModal(id) {
     });
   }
 
+  // Collection dropdown in modal
+  const collectionSelect = els.modalContent.querySelector(".collection-select");
+  if (collectionSelect && state.userId) {
+    populateCollectionDropdown(collectionSelect, id);
+    collectionSelect.addEventListener("change", (e) => {
+      const collId = e.target.value;
+      if (!collId) return;
+      db.addInstrumentToCollection(state.userId, collId, id).then(() => {
+        e.target.value = "";
+        showToast("Added to collection!");
+      });
+    });
+  }
+
   els.modal.style.display = "block";
   els.modalContainer.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
-
-  // Focus trap: focus close button
   els.modalClose.focus();
-
-  // Bind close events once
   bindModalEvents();
 }
 
@@ -404,7 +509,6 @@ function onModalKeydown(e) {
 // ---------- Audio ----------
 window.playAudio = function (url, name) {
   if (!url) return;
-  // Stop any existing audio
   window.stopAudio = (window.stopAudio || (() => {}));
   window.stopAudio();
 
@@ -417,7 +521,6 @@ window.playAudio = function (url, name) {
   audio
     .play()
     .then(() => {
-      // Show temporary toast
       showToast(`Playing sample: ${name}`);
     })
     .catch((err) => {
@@ -427,62 +530,61 @@ window.playAudio = function (url, name) {
 };
 
 // ---------- Favorites ----------
-function toggleFavorite(id) {
-  const wasFav = state.favorites.has(id);
-  if (wasFav) {
+async function toggleFavorite(id) {
+  if (!state.userId) {
+    alert("Please log in to save favorites");
+    window.location.href = "login.html";
+    return;
+  }
+
+  if (state.favorites.has(id)) {
+    await db.removeFavorite(state.userId, id);
     state.favorites.delete(id);
   } else {
+    await db.addFavorite(state.userId, id);
     state.favorites.add(id);
   }
-  persistFavorites();
   updateFavBadge();
-  renderInstruments(); // re-render cards to reflect heart state
+  renderInstruments();
   renderFavorites();
-  // Update modal favorite button if modal is open
-  const modalFav = els.modalContent.querySelector(".card-fav");
-  if (modalFav) {
-    const isNowFav = state.favorites.has(id);
-    modalFav.classList.toggle("active", isNowFav);
-    modalFav.textContent = isNowFav ? "❤️" : "🤍";
-    modalFav.setAttribute("aria-label", isNowFav ? "Remove from favorites" : "Add to favorites");
-    modalFav.setAttribute("title", isNowFav ? "Remove from favorites" : "Add to favorites");
-  }
 }
 
-function persistFavorites() {
-  localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
-}
-
-function addToCollection(collectionId, instrumentId) {
-  const coll = state.collections[collectionId];
-  if (!coll) return;
-  if (!coll.instruments) coll.instruments = [];
-  if (!coll.instruments.includes(instrumentId)) {
-    coll.instruments.push(instrumentId);
-    localStorage.setItem("tmi_collections", JSON.stringify(state.collections));
-  }
+async function persistFavorites() {
+  // Favorites are now stored in the database
 }
 
 function updateFavBadge() {
   const count = state.favorites.size;
   if (els.favCount) {
     els.favCount.textContent = count;
-    els.favCount.style.display = count > 0 ? "block" : "none"; // actually keep visible but empty if 0? We'll keep visible
+    els.favCount.style.display = count > 0 ? "block" : "none";
   }
-  // Also update header fav button aria-label
   if (els.favBtn) {
     els.favBtn.setAttribute("aria-label", `View favorites (${count})`);
     els.favBtn.setAttribute("title", `View favorites (${count})`);
   }
 }
 
-function renderFavorites() {
+async function renderFavorites() {
   if (!els.favList) return;
   els.favList.innerHTML = "";
 
-  const favInstruments = INSTRUMENTS.filter((i) => state.favorites.has(i.id));
+  if (!state.userId) {
+    els.favList.innerHTML = `
+      <div class="empty-favorites">
+        <div class="empty-icon">🤍</div>
+        <h3>Log in to save favorites</h3>
+        <p>Log in to save instruments to your favorites.</p>
+      </div>
+    `;
+    return;
+  }
 
-  if (favInstruments.length === 0) {
+  const favInstruments = await db.getFavorites(state.userId);
+  const favInstrumentIds = favInstruments.map((f) => f.instrumentId);
+  const favInstrumentObjs = state.instruments.filter((i) => favInstrumentIds.includes(i.id));
+
+  if (favInstrumentObjs.length === 0) {
     els.favList.innerHTML = `
       <div class="empty-favorites">
         <div class="empty-icon">🤍</div>
@@ -493,7 +595,7 @@ function renderFavorites() {
     return;
   }
 
-  favInstruments.forEach((inst) => {
+  favInstrumentObjs.forEach((inst) => {
     const item = document.createElement("div");
     item.className = "instrument-card";
     item.innerHTML = `
@@ -515,9 +617,7 @@ function renderFavorites() {
       e.stopPropagation();
       toggleFavorite(inst.id);
     });
-    item.addEventListener("click", () => {
-      window.location.href = `instrument-detail.html?id=${inst.id}`;
-    });
+    item.addEventListener("click", () => openModal(inst.id));
     els.favList.appendChild(item);
   });
 }
@@ -603,7 +703,6 @@ function bindEvents() {
   els.navToggle.addEventListener("click", () => {
     const isOpen = els.navMenu.classList.toggle("open");
     els.navToggle.setAttribute("aria-expanded", isOpen);
-    // Animate bars
     const bars = els.navToggle.querySelectorAll(".nav-toggle-bar");
     if (isOpen) {
       bars[0].style.transform = "rotate(45deg) translate(5px, 6px)";
@@ -637,6 +736,15 @@ function bindEvents() {
     }
   });
 
+  // Logout button
+  const logoutBtn = document.getElementById("logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      dbAuth.logout();
+    });
+  }
+
   bindPanelEvents();
 }
 
@@ -651,67 +759,6 @@ window.addEventListener("scroll", () => {
   lastScrollY = window.scrollY;
 });
 
-// ---------- Helpers ----------
-function escapeHtml(text) {
-  if (!text) return "";
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-function recordRecentlyViewed(id) {
-  if (!id) return;
-  try {
-    const arr = JSON.parse(localStorage.getItem("tmi_recently_viewed") || "[]");
-    const filtered = arr.filter((itemId) => itemId !== id);
-    filtered.unshift(id);
-    localStorage.setItem("tmi_recently_viewed", JSON.stringify(filtered.slice(0, 10)));
-  } catch (e) {
-    console.warn("Failed to record recently viewed:", e);
-  }
-}
-
-function showToast(message) {
-  // Remove existing toast
-  const existing = document.querySelector(".toast");
-  if (existing) existing.remove();
-
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
-  toast.style.cssText = `
-    position: fixed;
-    bottom: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--color-text);
-    color: #fff;
-    padding: 0.85rem 1.25rem;
-    border-radius: var(--radius-xl);
-    font-size: 0.9rem;
-    box-shadow: var(--color-shadow);
-    z-index: 200;
-    opacity: 0;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    pointer-events: none;
-    max-width: 80%;
-    text-align: center;
-  `;
-  document.body.appendChild(toast);
-
-  // Animate in
-  requestAnimationFrame(() => {
-    toast.style.transform = "translateX(-50%) translateY(0)";
-    toast.style.opacity = "1";
-  });
-
-  setTimeout(() => {
-    toast.style.transform = "translateX(-50%) translateY(100px)";
-    toast.style.opacity = "0";
-    setTimeout(() => toast.remove(), 300);
-  }, 2500);
-}
-
-// Expose openModal/closeModal globally for inline handlers in modal HTML
+// Expose openModal/closeModal globally
 window.openModal = openModal;
 window.closeModal = closeModal;
