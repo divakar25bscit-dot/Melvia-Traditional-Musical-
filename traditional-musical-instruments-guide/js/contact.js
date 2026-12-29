@@ -9,6 +9,7 @@
     name: document.getElementById("contact-name"),
     email: document.getElementById("contact-email"),
     subject: document.getElementById("contact-subject"),
+    color: document.getElementById("contact-color"),
     message: document.getElementById("contact-message"),
   };
 
@@ -18,10 +19,13 @@
     message: document.getElementById("message-error"),
   };
 
+  const colorPreview = document.getElementById("color-preview");
+
   const state = {
     name: false,
     email: false,
     message: false,
+    color: "#7c3aed",
   };
 
   function isValidEmail(email) {
@@ -61,6 +65,20 @@
 
   function updateSubmitButton() {
     submitBtn.disabled = !(state.name && state.email && state.message);
+    // Apply selected color to submit button
+    submitBtn.style.backgroundColor = state.color;
+    submitBtn.style.borderColor = state.color;
+  }
+
+  function updateColorPreview(color) {
+    colorPreview.style.backgroundColor = color;
+    // Adjust text color for contrast
+    const rgb = parseInt(color.slice(1), 16);
+    const r = (rgb >> 16) & 0xff;
+    const g = (rgb >> 8) & 0xff;
+    const b = (rgb >> 0) & 0xff;
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    colorPreview.style.color = luminance > 0.5 ? "#000" : "#fff";
   }
 
   fields.name.addEventListener("input", validateName);
@@ -71,6 +89,18 @@
 
   fields.message.addEventListener("input", validateMessage);
   fields.message.addEventListener("blur", validateMessage);
+
+  // Color picker handling
+  fields.color.addEventListener("input", function () {
+    const color = this.value;
+    state.color = color;
+    updateColorPreview(color);
+    updateSubmitButton();
+  });
+
+  // Initialize color preview
+  updateColorPreview(state.color);
+  updateSubmitButton();
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -89,6 +119,4 @@
       }, 800);
     }
   });
-
-  updateSubmitButton();
 })();
