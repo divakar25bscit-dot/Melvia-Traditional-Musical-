@@ -75,12 +75,12 @@
     const inst = INSTRUMENTS.find((i) => i.id === id);
     if (!inst) return;
     if (isFavorite(inst.id)) {
-      els.detailFavBtn.textContent = "★";
+      els.detailFavBtn.textContent = "❤️";
       els.detailFavBtn.classList.add("active");
       els.detailFavBtn.setAttribute("aria-label", "Remove from favorites");
       els.detailFavBtn.setAttribute("title", "Remove from favorites");
     } else {
-      els.detailFavBtn.textContent = "☆";
+      els.detailFavBtn.textContent = "🤍";
       els.detailFavBtn.classList.remove("active");
       els.detailFavBtn.setAttribute("aria-label", "Add to favorites");
       els.detailFavBtn.setAttribute("title", "Add to favorites");

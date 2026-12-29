@@ -84,11 +84,11 @@
     if (state.favorites.has(id)) {
       state.favorites.delete(id);
       btn.classList.remove("active");
-      btn.textContent = "☆";
+      btn.textContent = "🤍";
     } else {
       state.favorites.add(id);
       btn.classList.add("active");
-      btn.textContent = "★";
+      btn.textContent = "❤️";
     }
     localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
     updateFavBadge();
@@ -188,7 +188,7 @@
         </div>
         <div class="gallery-footer" style="padding:0.75rem 1rem; border-top:none; display:flex; justify-content:space-between; align-items:center;">
           <button class="gallery-fav ${isFav ? "active" : ""}" aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}" title="${isFav ? "Remove from favorites" : "Add to favorites"}" style="margin:0;">
-            ${isFav ? "★" : "☆"}
+            ${isFav ? "❤️" : "🤍"}
           </button>
           <span style="font-size:0.75rem; color:var(--color-text-muted); font-weight:600;">${escapeHtml(inst.region)}</span>
         </div>

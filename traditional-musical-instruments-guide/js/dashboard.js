@@ -53,13 +53,13 @@
       state.favorites.delete(id);
       if (btn) {
         btn.classList.remove("active");
-        btn.textContent = "☆";
+        btn.textContent = "🤍";
       }
     } else {
       state.favorites.add(id);
       if (btn) {
         btn.classList.add("active");
-        btn.textContent = "★";
+        btn.textContent = "❤️";
       }
     }
     localStorage.setItem("tmi_favorites", JSON.stringify([...state.favorites]));
@@ -281,7 +281,7 @@
         <div class="card-footer">
           <span class="card-category">${escapeHtml(inst.category)}</span>
           <button class="card-fav dashboard-small ${isFav || isSaved ? "active" : ""}" aria-label="${isFav || isSaved ? "Remove from favorites" : "Add to favorites"}" title="${isFav || isSaved ? "Remove from favorites" : "Add to favorites"}">
-            ${isFav || isSaved ? "★" : "☆"}
+            ${isFav || isSaved ? "❤️" : "🤍"}
           </button>
         </div>
       </div>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorites | Traditional Musical Instruments Guide</title>
+  <meta name="description" content="View your saved favorite traditional musical instruments." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Favorites page specific styles */
+    .favorites-page {
+      padding: 2rem 0 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 1rem;
+      color: var(--color-text);
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .favorites-count {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Favorites grid */
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .favorite-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .favorite-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--color-shadow);
+      border-color: var(--color-primary);
+    }
+
+    .favorite-visual {
+      position: relative;
+      height: 200px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .favorite-icon {
+      font-size: 4.5rem;
+      opacity: 0.85;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.1));
+      transition: transform var(--transition);
+    }
+
+    .favorite-card:hover .favorite-icon {
+      transform: scale(1.1);
+    }
+
+    .favorite-category-badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    .favorite-info {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .favorite-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .favorite-region {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .favorite-description {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      margin: 0;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .favorite-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .favorite-category {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      background: var(--color-accent-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .favorite-unfav {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+
+    .favorite-unfav:hover {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+      background: #fef2f2;
+    }
+
+    .favorite-unfav.removing {
+      color: var(--color-danger);
+      border-color: var(--color-danger);
+    }
+
+    /* Empty state */
+    .favorites-empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .favorites-empty .empty-icon {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .favorites-empty h3 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      color: var(--color-text);
+    }
+
+    .favorites-empty p {
+      margin: 0 0 1.5rem;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .favorites-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .favorites-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .favorites-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a class="skip-link" href="#favorites-content">Skip to favorites</a>
+
+  <!-- Header / Navigation -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Traditional Musical Instruments Guide home">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">Traditional<span class="logo-accent">Instruments</span> Guide</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#browse" class="nav-link">Explore Instruments</a></li>
+          <li><a href="categories.html" class="nav-link">Categories</a></li>
+          <li><a href="countries.html" class="nav-link">Countries</a></li>
+          <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+          <li><a href="audio.html" class="nav-link">Audio Samples</a></li>
+          <li><a href="videos.html" class="nav-link">Video Learning</a></li>
+          <li><a href="history.html" class="nav-link">History</a></li>
+          <li><a href="indian-regions.html" class="nav-link">Indian Regions</a></li>
+          <li><a href="indian-instruments.html" class="nav-link">Indian Instruments</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="favorites.html" class="nav-link active">Favorites</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" aria-label="View favorites" id="fav-btn" title="Favorites">
+            <span class="fav-icon">🤍</span>
+            <span class="fav-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Favorites Page -->
+  <main class="favorites-page" id="favorites-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Your Favorites</h1>
+        <p>Instruments you've saved for later. Click the heart to remove any instrument.</p>
+      </div>
+
+      <div class="favorites-count" id="favorites-count">0 favorites</div>
+
+      <div class="favorites-grid" id="favorites-grid">
+        <!-- Favorite instruments injected by JS -->
+      </div>
+
+      <div class="favorites-empty" id="favorites-empty" style="display:none;">
+        <div class="empty-icon">🤍</div>
+        <h3>No favorites yet</h3>
+        <p>Start saving instruments by clicking the heart icon on any instrument card.</p>
+        <a href="index.html#browse" class="btn btn-primary btn-lg">Browse Instruments</a>
+      </div>
+
+      <div class="favorites-cta">
+        <p style="font-size:1.1rem; color:var(--color-text-muted); margin-bottom:1.5rem;">
+          Want to learn more about instrument history and cultural significance?
+        </p>
+        <a href="history.html" class="btn btn-primary btn-lg">Explore Instrument History</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/favorites.js"></script>
+</body>
+</html>

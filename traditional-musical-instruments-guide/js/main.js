@@ -190,7 +190,7 @@ function renderInstruments() {
         <div class="card-footer">
           <span class="card-category">${escapeHtml(inst.category)}</span>
           <button class="card-fav ${state.favorites.has(inst.id) ? "active" : ""}" aria-label="Toggle favorite for ${inst.name}" title="Add to favorites">
-            ${state.favorites.has(inst.id) ? "★" : "☆"}
+            ${state.favorites.has(inst.id) ? "❤️" : "🤍"}
           </button>
         </div>
       </div>
@@ -283,7 +283,7 @@ function openModal(id) {
         <span class="modal-category">${escapeHtml(inst.category)} — ${escapeHtml(inst.family)}</span>
       </div>
       <button class="card-fav ${isFav ? "active" : ""}" style="margin-left:auto; width:40px; height:40px; font-size:1.4rem;" aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}" title="${isFav ? "Remove from favorites" : "Add to favorites"}">
-        ${isFav ? "★" : "☆"}
+        ${isFav ? "❤️" : "🤍"}
       </button>
     </div>
 
@@ -401,15 +401,25 @@ window.playAudio = function (url, name) {
 
 // ---------- Favorites ----------
 function toggleFavorite(id) {
-  if (state.favorites.has(id)) {
+  const wasFav = state.favorites.has(id);
+  if (wasFav) {
     state.favorites.delete(id);
   } else {
     state.favorites.add(id);
   }
   persistFavorites();
   updateFavBadge();
-  renderInstruments(); // re-render cards to reflect star state
+  renderInstruments(); // re-render cards to reflect heart state
   renderFavorites();
+  // Update modal favorite button if modal is open
+  const modalFav = els.modalContent.querySelector(".card-fav");
+  if (modalFav) {
+    const isNowFav = state.favorites.has(id);
+    modalFav.classList.toggle("active", isNowFav);
+    modalFav.textContent = isNowFav ? "❤️" : "🤍";
+    modalFav.setAttribute("aria-label", isNowFav ? "Remove from favorites" : "Add to favorites");
+    modalFav.setAttribute("title", isNowFav ? "Remove from favorites" : "Add to favorites");
+  }
 }
 
 function persistFavorites() {
@@ -438,9 +448,9 @@ function renderFavorites() {
   if (favInstruments.length === 0) {
     els.favList.innerHTML = `
       <div class="empty-favorites">
-        <div class="empty-icon">☆</div>
+        <div class="empty-icon">🤍</div>
         <h3>No favorites yet</h3>
-        <p>Tap the star on any instrument to save it here.</p>
+        <p>Tap the heart on any instrument to save it here.</p>
       </div>
     `;
     return;
@@ -460,7 +470,7 @@ function renderFavorites() {
         <p class="card-excerpt">${escapeHtml(inst.description)}</p>
         <div class="card-footer">
           <span class="card-category">${escapeHtml(inst.category)}</span>
-          <button class="card-fav active" aria-label="Remove from favorites" title="Remove from favorites">★</button>
+          <button class="card-fav active" aria-label="Remove from favorites" title="Remove from favorites">❤️</button>
         </div>
       </div>
     `;
